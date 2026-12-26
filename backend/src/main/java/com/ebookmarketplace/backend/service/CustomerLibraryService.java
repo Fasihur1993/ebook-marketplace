@@ -45,6 +45,12 @@ public class CustomerLibraryService {
                 .map(this::toResponse);
     }
 
+    @Transactional(readOnly = true)
+    public java.util.List<Long> getMyEbookIds(Jwt jwt) {
+        var user = currentUserService.getRequiredUser(jwt);
+        return purchaseRepository.findEbookIdsByUserId(user.getId());
+    }
+
     private PurchasedEbookResponse toResponse(Purchase purchase) {
 
         var ebook = purchase.getEbook();

@@ -41,6 +41,9 @@ public class Payment {
     @Column(name = "provider_payment_id", length = 200)
     private String providerPaymentId;
 
+    @Column(name = "provider_order_id", length = 200)
+    private String providerOrderId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "verified_by")
     private User verifiedBy;
@@ -107,6 +110,34 @@ public class Payment {
         this.rejectionReason = null;
         this.verifiedBy = null;
         this.verifiedAt = null;
+    }
+
+    public void initializeRazorpayOrder(String providerOrderId) {
+        if (providerOrderId == null || providerOrderId.isBlank()) {
+            throw new IllegalArgumentException("Razorpay order ID is required");
+        }
+        if (status != PaymentStatus.PENDING) {
+            throw new IllegalStateException("Only pending payments can use Razorpay checkout");
+        }
+
+        this.paymentMethod = PaymentMethod.RAZORPAY;
+        this.providerOrderId = providerOrderId;
+        this.providerPaymentId = null;
+        this.transactionReference = null;
+        this.screenshotStoragePath = null;
+    }
+
+    public void verifyRazorpayPayment(String providerPaymentId) {
+        if (paymentMethod != PaymentMethod.RAZORPAY) {
+            throw new IllegalStateException("This payment does not use Razorpay");
+        }
+        if (providerPaymentId == null || providerPaymentId.isBlank()) {
+            throw new IllegalArgumentException("Razorpay payment ID is required");
+        }
+        this.providerPaymentId = providerPaymentId;
+        this.status = PaymentStatus.VERIFIED;
+        this.verifiedAt = Instant.now();
+        this.rejectionReason = null;
     }
 
     public void verify(User admin) {
@@ -184,6 +215,10 @@ public class Payment {
 
     public String getProviderPaymentId() {
         return providerPaymentId;
+    }
+
+    public String getProviderOrderId() {
+        return providerOrderId;
     }
 
     public User getVerifiedBy() {

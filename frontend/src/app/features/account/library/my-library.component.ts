@@ -4,6 +4,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { CustomerLibraryApiService } from '../../../core/services/customer-library-api.service';
+import { EbookApiService } from '../../../core/services/ebook-api.service';
 import { PurchasedEbook } from '../../../core/models/purchased-ebook.model';
 import { StoreHeaderComponent } from '../../../shared/components/store-header/store-header.component';
 
@@ -12,9 +13,11 @@ import { StoreHeaderComponent } from '../../../shared/components/store-header/st
   standalone: true,
   imports: [CommonModule, RouterLink, StoreHeaderComponent],
   templateUrl: './my-library.component.html',
+  styleUrl: './my-library.component.scss',
 })
 export class MyLibraryComponent implements OnInit {
   private readonly libraryApi = inject(CustomerLibraryApiService);
+  private readonly ebookApi = inject(EbookApiService);
 
   readonly ebooks = signal<PurchasedEbook[]>([]);
   readonly loading = signal(true);
@@ -26,6 +29,7 @@ export class MyLibraryComponent implements OnInit {
 
   readonly downloadingIds = signal<Set<number>>(new Set());
   readonly downloadErrors = signal<Record<number, string>>({});
+  readonly failedCoverIds = signal<Set<number>>(new Set());
 
   private readonly pageSize = 12;
 
@@ -107,6 +111,14 @@ export class MyLibraryComponent implements OnInit {
         this.finishDownload(ebookId);
       },
     });
+  }
+
+  coverUrl(ebookId: number): string {
+    return this.ebookApi.getEbookCoverUrl(ebookId);
+  }
+
+  coverFailed(ebookId: number): void {
+    this.failedCoverIds.update((ids) => new Set([...ids, ebookId]));
   }
 
   goToPage(page: number): void {

@@ -1,8 +1,8 @@
 <header class="store-header">
   <div class="header-container">
     <a class="brand" routerLink="/" (click)="closeMobileMenu()">
-      <span class="brand-mark">E</span>
-      <span class="brand-name">Ebook Marketplace</span>
+      <span class="brand-mark" aria-hidden="true">R</span>
+      <span class="brand-name">Reading Room</span>
     </a>
 
     <button
@@ -19,8 +19,10 @@
 
     <nav class="desktop-navigation" aria-label="Main navigation">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-        Discover
+        Home
       </a>
+
+      <a routerLink="/catalogue" routerLinkActive="active">Browse books</a>
 
       @if (isAuthenticated() && !isAdmin()) {
         <a routerLink="/account/orders" routerLinkActive="active"> My Orders </a>
@@ -64,7 +66,8 @@
       <a routerLink="/" (click)="closeMobileMenu()">Discover</a>
 
       @if (!isAdmin()) {
-        <a routerLink="/cart" (click)="closeMobileMenu()"> Cart ({{ cart.itemCount() }}) </a>
+        <a routerLink="/catalogue" (click)="closeMobileMenu()">Browse books</a>
+        <a routerLink="/cart" (click)="closeMobileMenu()">Cart ({{ cart.itemCount() }})</a>
       }
 
       @if (isAuthenticated() && !isAdmin()) {

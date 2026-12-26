@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/me/library")
@@ -30,5 +31,12 @@ public class CustomerLibraryController {
 
         return ResponseEntity.ok(
                 ApiResponse.success("Your library retrieved successfully", library));
+    }
+
+    @GetMapping("/ids")
+    public ResponseEntity<ApiResponse<List<Long>>> getMyEbookIds(
+            @AuthenticationPrincipal Jwt jwt) {
+        List<Long> ebookIds = customerLibraryService.getMyEbookIds(jwt);
+        return ResponseEntity.ok(ApiResponse.success("Purchased ebook IDs retrieved successfully", ebookIds));
     }
 }

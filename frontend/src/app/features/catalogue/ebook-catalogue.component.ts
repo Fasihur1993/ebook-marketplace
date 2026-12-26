@@ -1,10 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { EbookApiService } from '../../core/services/ebook-api.service';
 import { CartService } from '../../core/services/cart.service';
+import { OwnedBooksService } from '../../core/services/owned-books.service';
 import { Ebook } from '../../core/models/ebook.model';
 import { StoreHeaderComponent } from '../../shared/components/store-header/store-header.component';
 
@@ -16,9 +18,11 @@ import { StoreHeaderComponent } from '../../shared/components/store-header/store
   styleUrl: './ebook-catalogue.component.scss',
 })
 export class EbookCatalogueComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
   private readonly ebookApi = inject(EbookApiService);
 
   readonly cart = inject(CartService);
+  readonly ownedBooks = inject(OwnedBooksService);
 
   readonly ebooks = signal<Ebook[]>([]);
   readonly loading = signal(false);
@@ -30,6 +34,8 @@ export class EbookCatalogueComponent implements OnInit {
   readonly totalElements = signal(0);
 
   readonly searchTerm = signal('');
+  readonly isHome = this.route.snapshot.routeConfig?.path === '';
+  readonly pageTitle = computed(() => (this.isHome ? 'Books to return to' : 'Find your next read'));
 
   readonly failedCoverIds = signal<Set<number>>(new Set());
 
@@ -69,6 +75,7 @@ export class EbookCatalogueComponent implements OnInit {
   }
 
   addToCart(ebook: Ebook): void {
+    if (!this.ownedBooks.ready() || this.ownedBooks.isPurchased(ebook.id)) return;
     this.cart.addEbook(ebook);
   }
 

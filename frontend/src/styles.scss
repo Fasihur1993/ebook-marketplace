@@ -1,1 +1,27 @@
 /* You can add global styles to this file, and also import other style files */
+
+:root {
+  color-scheme: light;
+  --paper: #eeece4;
+  --surface: #fffdf8;
+  --ink: #30283a;
+  --muted: #66716f;
+  --brass: #a77b32;
+  --berry: #8e4050;
+  --line: #d8d4c9;
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-body: 'Segoe UI', Arial, sans-serif;
+}
+
+html { background: var(--paper); }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); }
+*, *::before, *::after { box-sizing: border-box; }
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+::selection { background: #d9c89e; color: var(--ink); }
+
+button, input, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: not-allowed; opacity: .6; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

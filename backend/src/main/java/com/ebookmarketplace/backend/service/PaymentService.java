@@ -4,6 +4,8 @@ import com.ebookmarketplace.backend.dto.AdminPaymentActionResponse;
 import com.ebookmarketplace.backend.dto.AdminPaymentItemResponse;
 import com.ebookmarketplace.backend.dto.AdminPaymentResponse;
 import com.ebookmarketplace.backend.dto.PaymentResponse;
+import com.ebookmarketplace.backend.dto.RazorpayOrderResponse;
+import com.ebookmarketplace.backend.dto.RazorpayVerifyRequest;
 import com.ebookmarketplace.backend.entity.CustomerOrder;
 import com.ebookmarketplace.backend.entity.OrderItem;
 import com.ebookmarketplace.backend.entity.OrderStatus;
@@ -35,19 +37,117 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final PurchaseRepository purchaseRepository;
     private final PaymentScreenshotStorageService screenshotStorageService;
+    private final RazorpayGateway razorpayGateway;
 
     public PaymentService(
             CurrentUserService currentUserService,
             CustomerOrderRepository orderRepository,
             PaymentRepository paymentRepository,
             PurchaseRepository purchaseRepository,
-            PaymentScreenshotStorageService screenshotStorageService) {
+            PaymentScreenshotStorageService screenshotStorageService,
+            RazorpayGateway razorpayGateway) {
 
         this.currentUserService = currentUserService;
         this.orderRepository = orderRepository;
         this.paymentRepository = paymentRepository;
         this.purchaseRepository = purchaseRepository;
         this.screenshotStorageService = screenshotStorageService;
+        this.razorpayGateway = razorpayGateway;
+    }
+
+    @Transactional
+    public RazorpayOrderResponse createRazorpayOrder(Jwt jwt, Long orderId, Long paymentId) {
+        var user = currentUserService.getRequiredUser(jwt);
+        Payment payment = paymentRepository.findByIdAndOrderIdAndUserIdForUpdate(
+                        paymentId, orderId, user.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Payment not found"));
+        CustomerOrder order = payment.getOrder();
+
+        if (order.getStatus() != OrderStatus.PENDING_PAYMENT || payment.getStatus() != PaymentStatus.PENDING) {
+            throw new IllegalStateException("This order is not awaiting payment");
+        }
+
+        RazorpayGateway.ProviderOrder providerOrder;
+        if (payment.getProviderOrderId() != null && !payment.getProviderOrderId().isBlank()) {
+            providerOrder = new RazorpayGateway.ProviderOrder(
+                    payment.getProviderOrderId(),
+                    razorpayGateway.toSubunits(payment.getAmount()),
+                    payment.getCurrency());
+        } else {
+            providerOrder = razorpayGateway.createOrder(order.getId(), payment.getAmount(), payment.getCurrency());
+            payment.initializeRazorpayOrder(providerOrder.id());
+        }
+
+        return new RazorpayOrderResponse(
+                payment.getId(),
+                razorpayGateway.getKeyId(),
+                providerOrder.id(),
+                providerOrder.amount(),
+                providerOrder.currency(),
+                razorpayGateway.getMode());
+    }
+
+    @Transactional
+    public PaymentResponse verifyRazorpayPayment(Jwt jwt, Long orderId, Long paymentId, RazorpayVerifyRequest request) {
+        var user = currentUserService.getRequiredUser(jwt);
+        Payment payment = paymentRepository.findByIdAndOrderIdAndUserIdForUpdate(
+                        paymentId, orderId, user.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Payment not found"));
+        CustomerOrder order = payment.getOrder();
+
+        if (payment.getPaymentMethod() != PaymentMethod.RAZORPAY || payment.getProviderOrderId() == null) {
+            throw new IllegalStateException("This payment was not initialized with Razorpay");
+        }
+        if (!payment.getProviderOrderId().equals(request.razorpayOrderId())) {
+            throw new IllegalArgumentException("Razorpay order does not match this payment");
+        }
+        if (payment.getStatus() == PaymentStatus.VERIFIED && request.razorpayPaymentId().equals(payment.getProviderPaymentId())) {
+            return toPaymentResponse(payment);
+        }
+        if (order.getStatus() != OrderStatus.PENDING_PAYMENT || payment.getStatus() != PaymentStatus.PENDING) {
+            throw new IllegalStateException("This payment cannot be verified in its current state");
+        }
+        if (!razorpayGateway.verifySignature(
+                payment.getProviderOrderId(), request.razorpayPaymentId(), request.razorpaySignature())) {
+            throw new IllegalArgumentException("Razorpay payment signature is invalid");
+        }
+
+        RazorpayGateway.ProviderPayment providerPayment = razorpayGateway.fetchPayment(request.razorpayPaymentId());
+        validateRazorpayPayment(payment, providerPayment);
+        if ("authorized".equals(providerPayment.status())) {
+            providerPayment = razorpayGateway.capturePayment(providerPayment, payment.getCurrency());
+            validateRazorpayPayment(payment, providerPayment);
+        }
+        if (!"captured".equals(providerPayment.status())) {
+            throw new IllegalStateException("Razorpay has not captured this payment yet");
+        }
+
+        payment.verifyRazorpayPayment(providerPayment.id());
+        order.markPaid();
+        grantPurchasedBooks(order);
+        return toPaymentResponse(payment);
+    }
+
+    private void validateRazorpayPayment(Payment payment, RazorpayGateway.ProviderPayment providerPayment) {
+        if (!payment.getProviderOrderId().equals(providerPayment.orderId())
+                || providerPayment.amount() != razorpayGateway.toSubunits(payment.getAmount())
+                || !payment.getCurrency().equalsIgnoreCase(providerPayment.currency())) {
+            throw new IllegalArgumentException("Razorpay payment details do not match the order");
+        }
+    }
+
+    private void grantPurchasedBooks(CustomerOrder order) {
+        for (OrderItem item : order.getItems()) {
+            if (!purchaseRepository.existsByUserIdAndEbookId(order.getUser().getId(), item.getEbook().getId())) {
+                purchaseRepository.save(new Purchase(order.getUser(), item.getEbook(), item));
+            }
+        }
+    }
+
+    private PaymentResponse toPaymentResponse(Payment payment) {
+        return new PaymentResponse(
+                payment.getId(), payment.getPaymentMethod().name(), payment.getStatus().name(),
+                payment.getAmount(), payment.getCurrency(), payment.getProviderPaymentId(), payment.getSubmittedAt());
     }
 
     // ---------------------------------------------------------

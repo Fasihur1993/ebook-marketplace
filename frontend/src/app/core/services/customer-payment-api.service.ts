@@ -37,4 +37,15 @@ export class CustomerPaymentApiService {
       formData,
     );
   }
+
+  verifyRazorpayPayment(
+    orderId: number,
+    paymentId: number,
+    response: { razorpayPaymentId: string; razorpayOrderId: string; razorpaySignature: string },
+  ): Observable<ApiResponse<CustomerPaymentActionResponse>> {
+    return this.http.post<ApiResponse<CustomerPaymentActionResponse>>(
+      `${this.apiUrl}/${orderId}/payments/${paymentId}/razorpay/verify`,
+      response,
+    );
+  }
 }

@@ -53,3 +53,9 @@ Thumbs.db
 
 # Test PDFs - keep out of the initial commit
 /test-files/*.pdf
+
+# Local agent and workspace helper files
+/.agents/
+/AGENTS.md
+/scripts/
+/skills-lock.json

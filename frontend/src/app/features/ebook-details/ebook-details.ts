@@ -6,6 +6,7 @@ import { catchError, EMPTY, of, switchMap } from 'rxjs';
 
 import { EbookApiService } from '../../core/services/ebook-api.service';
 import { CartService } from '../../core/services/cart.service';
+import { OwnedBooksService } from '../../core/services/owned-books.service';
 import { Ebook, EbookPreviewImage } from '../../core/models/ebook.model';
 import { StoreHeaderComponent } from '../../shared/components/store-header/store-header.component';
 
@@ -22,6 +23,7 @@ export class EbookDetailsComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly cart = inject(CartService);
+  readonly ownedBooks = inject(OwnedBooksService);
 
   readonly ebook = signal<Ebook | null>(null);
   readonly loading = signal(true);
@@ -32,6 +34,7 @@ export class EbookDetailsComponent implements OnInit {
   readonly previewsLoading = signal(false);
   readonly previewsError = signal(false);
   readonly selectedPreview = signal<EbookPreviewImage | null>(null);
+  readonly cartMessage = signal('');
 
   readonly coverUrl = computed(() => {
     const book = this.ebook();
@@ -91,7 +94,17 @@ export class EbookDetailsComponent implements OnInit {
 
     if (!book) return;
 
-    this.cart.addEbook(book);
+    if (!this.ownedBooks.ready()) {
+      this.cartMessage.set('We’re checking your library. Please try again in a moment.');
+      return;
+    }
+    if (this.ownedBooks.isPurchased(book.id)) {
+      this.cartMessage.set('You already own this book. Find it in My Library.');
+      return;
+    }
+
+    const added = this.cart.addEbook(book);
+    this.cartMessage.set(added ? `${book.title} added to your cart.` : `${book.title} is already in your cart.`);
   }
 
   private loadPreviews(ebookId: number): void {

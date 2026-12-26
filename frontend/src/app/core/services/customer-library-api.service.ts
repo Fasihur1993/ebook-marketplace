@@ -24,6 +24,10 @@ export class CustomerLibraryApiService {
     return this.http.get<ApiResponse<SpringPage<PurchasedEbook>>>(this.apiUrl, { params });
   }
 
+  getPurchasedEbookIds(): Observable<ApiResponse<number[]>> {
+    return this.http.get<ApiResponse<number[]>>(`${this.apiUrl}/ids`);
+  }
+
   downloadEbook(ebookId: number): Observable<HttpResponse<Blob>> {
     return this.http.get(`${this.apiUrl}/${ebookId}/download`, {
       observe: 'response',

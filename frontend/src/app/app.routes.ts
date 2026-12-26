@@ -18,10 +18,15 @@ import { CustomerOrdersComponent } from './features/account/orders/customer-orde
 import { AdminPaymentsComponent } from './features/payments/admin-payments.component';
 import { CartComponent } from './features/cart/cart.component';
 import { MyLibraryComponent } from './features/account/library/my-library.component';
+import { CheckoutComponent } from './features/checkout/checkout.component';
 
 export const routes: Routes = [
   {
     path: '',
+    component: EbookCatalogueComponent,
+  },
+  {
+    path: 'catalogue',
     component: EbookCatalogueComponent,
   },
   {
@@ -55,6 +60,7 @@ export const routes: Routes = [
     data: { roles: ['CUSTOMER'] },
   },
   { path: 'cart', component: CartComponent },
+  { path: 'checkout', component: CheckoutComponent },
   {
     path: 'admin',
     component: AdminLayoutComponent,

@@ -25,6 +25,18 @@ public interface PaymentRepository
                         Long id,
                         Long userId);
 
+        @Lock(LockModeType.PESSIMISTIC_WRITE)
+        @Query("""
+                        SELECT p
+                        FROM Payment p
+                        JOIN FETCH p.order o
+                        WHERE p.id = :paymentId AND o.id = :orderId AND o.user.id = :userId
+                        """)
+        Optional<Payment> findByIdAndOrderIdAndUserIdForUpdate(
+                        @Param("paymentId") Long paymentId,
+                        @Param("orderId") Long orderId,
+                        @Param("userId") Long userId);
+
         Page<Payment> findAllByStatusOrderBySubmittedAtAsc(
                         PaymentStatus status,
                         Pageable pageable);
