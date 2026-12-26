@@ -9,6 +9,7 @@ import { CartService } from '../../core/services/cart.service';
 import { OwnedBooksService } from '../../core/services/owned-books.service';
 import { Ebook } from '../../core/models/ebook.model';
 import { StoreHeaderComponent } from '../../shared/components/store-header/store-header.component';
+import { BlogApiService, BlogSummary } from '../../core/services/blog-api.service';
 
 @Component({
   selector: 'app-ebook-catalogue',
@@ -20,6 +21,7 @@ import { StoreHeaderComponent } from '../../shared/components/store-header/store
 export class EbookCatalogueComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly ebookApi = inject(EbookApiService);
+  private readonly blogApi = inject(BlogApiService);
 
   readonly cart = inject(CartService);
   readonly ownedBooks = inject(OwnedBooksService);
@@ -38,9 +40,27 @@ export class EbookCatalogueComponent implements OnInit {
   readonly pageTitle = computed(() => (this.isHome ? 'Books to return to' : 'Find your next read'));
 
   readonly failedCoverIds = signal<Set<number>>(new Set());
+  readonly recentBlogs = signal<BlogSummary[]>([]);
+  readonly blogsLoading = signal(false);
+  readonly blogsError = signal(false);
 
   ngOnInit(): void {
     this.loadEbooks();
+    if (this.isHome) this.loadRecentBlogs();
+  }
+
+  private loadRecentBlogs(): void {
+    this.blogsLoading.set(true);
+    this.blogApi.list().subscribe({
+      next: (response) => {
+        this.recentBlogs.set(response.content.slice(0, 3));
+        this.blogsLoading.set(false);
+      },
+      error: () => {
+        this.blogsError.set(true);
+        this.blogsLoading.set(false);
+      },
+    });
   }
 
   loadEbooks(page: number = 0): void {

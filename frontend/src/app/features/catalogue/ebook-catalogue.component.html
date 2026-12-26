@@ -82,4 +82,43 @@
       </nav>
     }
   </section>
+
+  @if (isHome) {
+    <section class="home-blogs" aria-labelledby="home-blogs-title">
+      <div class="home-blogs-heading">
+        <div>
+          <p class="eyebrow">From the Reading Room</p>
+          <h2 id="home-blogs-title">New on the blog</h2>
+          <p class="intro">Fresh notes, reading lists, and ideas from our editors.</p>
+        </div>
+        <a class="all-blogs-link" routerLink="/blogs">View all blogs <span aria-hidden="true">↗</span></a>
+      </div>
+
+      @if (blogsLoading()) {
+        <p class="blogs-state" role="status">Loading the latest posts…</p>
+      } @else if (blogsError()) {
+        <p class="blogs-state">Blogs are unavailable right now. <a routerLink="/blogs">Visit the blogs page</a>.</p>
+      } @else if (recentBlogs().length === 0) {
+        <p class="blogs-state">New stories are on their way. <a routerLink="/blogs">Explore the blogs</a>.</p>
+      } @else {
+        <div class="home-blog-grid">
+          @for (post of recentBlogs(); track post.id) {
+            <article class="home-blog-card">
+              <a class="home-blog-cover" [routerLink]="['/blogs', post.slug]" [attr.aria-label]="'Read ' + post.title">
+                @if (post.hasFeaturedImage) {
+                  <img [src]="'/api/v1/blogs/' + post.slug + '/image'" alt="" loading="lazy" />
+                } @else {
+                  <span aria-hidden="true">RR</span>
+                }
+              </a>
+              <p class="blog-date">{{ post.publishedAt | date: 'MMMM d, y' }}</p>
+              <h3><a [routerLink]="['/blogs', post.slug]">{{ post.title }}</a></h3>
+              <p class="blog-excerpt">{{ post.excerpt }}</p>
+              <a class="blog-read-link" [routerLink]="['/blogs', post.slug]">Read post <span aria-hidden="true">↗</span></a>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
 </main>

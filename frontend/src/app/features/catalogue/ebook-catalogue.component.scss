@@ -49,7 +49,23 @@ h1, h2, h3, p { margin-top: 0; }
 .skeleton-book i { display: block; width: 70%; height: 12px; margin-top: 15px; background: #e0ddd4; }
 .skeleton-book i + i { width: 46%; margin-top: 8px; }
 .pagination { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 54px; color: var(--muted); font-size: 13px; }
+.home-blogs { padding: 12px 0 84px; border-top: 1px solid var(--line); }
+.home-blogs-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+.home-blogs-heading h2 { margin-bottom: 8px; font: 400 clamp(30px, 3.5vw, 42px)/1.12 var(--font-display); letter-spacing: -.025em; }
+.all-blogs-link, .blog-read-link { color: var(--berry); font-size: 13px; font-weight: 650; text-decoration: none; }
+.all-blogs-link { white-space: nowrap; padding-bottom: 6px; }
+.home-blog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.home-blog-card { min-width: 0; }
+.home-blog-cover { aspect-ratio: 1.65; display: grid; place-items: center; overflow: hidden; background: #e5e2d8; color: var(--berry); font: italic 42px var(--font-display); text-decoration: none; }
+.home-blog-cover img { width: 100%; height: 100%; object-fit: cover; }
+.blog-date { margin: 14px 0 7px; color: var(--berry); font-size: 11px; letter-spacing: .04em; }
+.home-blog-card h3 { margin: 0 0 8px; font: 400 23px/1.2 var(--font-display); }
+.home-blog-card h3 a { color: var(--ink); text-decoration: none; }
+.home-blog-card h3 a:hover, .blog-read-link:hover, .all-blogs-link:hover { color: var(--berry); text-decoration: underline; text-underline-offset: 3px; }
+.blog-excerpt { min-height: 42px; margin-bottom: 12px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.blogs-state { padding: 18px 0; color: var(--muted); font-size: 14px; }
+.blogs-state a { color: var(--berry); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 @media (max-width: 900px) { .book-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .staff-pick { padding-inline: 3%; } }
-@media (max-width: 680px) { .storefront { width: calc(100% - 36px); } .staff-pick { min-height: 0; grid-template-columns: 1fr; gap: 30px; padding: 45px 0 36px; } .staff-pick h1 { font-size: 43px; } .cover-stage { min-height: 270px; } .hero-cover { width: 160px; height: 224px; padding: 15px; outline-width: 6px; } .hero-cover strong { font-size: 26px; } .catalogue { padding: 42px 0 64px; } .catalogue-heading { align-items: stretch; flex-direction: column; gap: 22px; } .search-form { width: 100%; } .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; } .book-info h3 { font-size: 18px; } .book-description { min-height: 0; font-size: 12px; } .book-bottom { align-items: flex-start; flex-direction: column; } .pagination { gap: 10px; flex-wrap: wrap; } }
+@media (max-width: 680px) { .storefront { width: calc(100% - 36px); } .staff-pick { min-height: 0; grid-template-columns: 1fr; gap: 30px; padding: 45px 0 36px; } .staff-pick h1 { font-size: 43px; } .cover-stage { min-height: 270px; } .hero-cover { width: 160px; height: 224px; padding: 15px; outline-width: 6px; } .hero-cover strong { font-size: 26px; } .catalogue { padding: 42px 0 64px; } .catalogue-heading { align-items: stretch; flex-direction: column; gap: 22px; } .search-form { width: 100%; } .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; } .book-info h3 { font-size: 18px; } .book-description { min-height: 0; font-size: 12px; } .book-bottom { align-items: flex-start; flex-direction: column; } .pagination { gap: 10px; flex-wrap: wrap; } .home-blogs { padding-bottom: 58px; } .home-blogs-heading { align-items: flex-start; flex-direction: column; gap: 8px; } .home-blog-grid { grid-template-columns: 1fr; gap: 28px; } .home-blog-cover { aspect-ratio: 1.8; } .blog-excerpt { min-height: 0; } }
 @media (max-width: 360px) { .book-grid { grid-template-columns: 1fr; } .book-bottom { align-items: center; flex-direction: row; } }

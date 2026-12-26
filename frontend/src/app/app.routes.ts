@@ -19,6 +19,11 @@ import { AdminPaymentsComponent } from './features/payments/admin-payments.compo
 import { CartComponent } from './features/cart/cart.component';
 import { MyLibraryComponent } from './features/account/library/my-library.component';
 import { CheckoutComponent } from './features/checkout/checkout.component';
+import { BlogListComponent } from './features/admin/blog-list.component';
+import { BlogDetailComponent } from './features/admin/blog-detail.component';
+import { BlogManagerComponent } from './features/admin/blog-manager.component';
+import { BlogEditorComponent } from './features/admin/blog-editor.component';
+import { BlogCommentsComponent } from './features/admin/blog-comments.component';
 
 export const routes: Routes = [
   {
@@ -61,6 +66,8 @@ export const routes: Routes = [
   },
   { path: 'cart', component: CartComponent },
   { path: 'checkout', component: CheckoutComponent },
+  { path: 'blogs', component: BlogListComponent },
+  { path: 'blogs/:slug', component: BlogDetailComponent },
   {
     path: 'admin',
     component: AdminLayoutComponent,
@@ -87,6 +94,10 @@ export const routes: Routes = [
         path: 'payments',
         component: AdminPaymentsComponent,
       },
+      { path: 'blogs', component: BlogManagerComponent },
+      { path: 'blogs/create', component: BlogEditorComponent },
+      { path: 'blogs/comments', component: BlogCommentsComponent },
+      { path: 'blogs/:id', component: BlogEditorComponent },
     ],
   },
   {

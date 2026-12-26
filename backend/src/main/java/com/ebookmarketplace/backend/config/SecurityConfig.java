@@ -29,6 +29,10 @@ public class SecurityConfig {
                         "/api/v1/auth/login",
                         "/api/v1/auth/admin-setup"
                         ).permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/blogs", "/api/v1/blogs/**")
+                        .permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/blogs/*/comments")
+                        .hasRole("CUSTOMER")
                         // Public ebook catalogue: GET only
                         .requestMatchers(
                                 HttpMethod.GET,

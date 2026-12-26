@@ -23,6 +23,7 @@
       </a>
 
       <a routerLink="/catalogue" routerLinkActive="active">Browse books</a>
+      <a routerLink="/blogs" routerLinkActive="active">Blogs</a>
 
       @if (isAuthenticated() && !isAdmin()) {
         <a routerLink="/account/orders" routerLinkActive="active"> My Orders </a>
@@ -64,6 +65,7 @@
   @if (isMobileMenuOpen()) {
     <nav class="mobile-navigation" aria-label="Mobile navigation">
       <a routerLink="/" (click)="closeMobileMenu()">Discover</a>
+      <a routerLink="/blogs" (click)="closeMobileMenu()">Blogs</a>
 
       @if (!isAdmin()) {
         <a routerLink="/catalogue" (click)="closeMobileMenu()">Browse books</a>

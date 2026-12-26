@@ -68,6 +68,12 @@ public class GlobalExceptionHandler {
                 ));
     }
 
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ApiResponse<Void>> handleIllegalState(IllegalStateException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiResponse.failure(exception.getMessage(), List.of()));
+    }
+
     @ExceptionHandler(EbookPdfAlreadyUploadedException.class)
     public ResponseEntity<ApiResponse<Void>> handlePdfAlreadyUploaded(
             EbookPdfAlreadyUploadedException exception
