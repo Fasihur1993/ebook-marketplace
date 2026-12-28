@@ -9,8 +9,8 @@
         <div class="list-heading"><span>{{ cart.itemCount() }} {{ cart.itemCount() === 1 ? 'book' : 'books' }}</span><button class="text-button" type="button" (click)="cart.clear()">Clear cart</button></div>
         @for (item of cart.items(); track item.productType + '-' + item.productId) {
           <article class="cart-item">
-            <a class="cart-cover" [routerLink]="['/books', item.slug]" [attr.aria-label]="'View ' + item.title"><span>{{ item.title }}</span></a>
-            <div class="item-description"><span class="item-kind">{{ item.productType === 'DIGITAL' ? 'Digital edition' : 'Print edition' }}</span><h2><a [routerLink]="['/books', item.slug]">{{ item.title }}</a></h2><p>{{ item.productType === 'DIGITAL' ? 'PDF · Quantity 1' : 'Quantity ' + item.quantity }}</p><button class="text-button remove-button" type="button" (click)="removeItem(item)">Remove</button></div>
+            <a class="cart-cover" [routerLink]="item.productType === 'DIGITAL' ? ['/books', item.slug] : ['/print-books', item.slug]" [attr.aria-label]="'View ' + item.title"><span>{{ item.title }}</span></a>
+            <div class="item-description"><span class="item-kind">{{ item.productType === 'DIGITAL' ? 'Digital edition' : 'Print edition' }}</span><h2><a [routerLink]="item.productType === 'DIGITAL' ? ['/books', item.slug] : ['/print-books', item.slug]">{{ item.title }}</a></h2><p>{{ item.productType === 'DIGITAL' ? 'PDF · Quantity 1' : 'Quantity ' + item.quantity }}</p><button class="text-button remove-button" type="button" (click)="removeItem(item)">Remove</button></div>
             <strong class="item-price">{{ formatPrice(item.unitPrice * item.quantity, item.currency) }}</strong>
           </article>
         }

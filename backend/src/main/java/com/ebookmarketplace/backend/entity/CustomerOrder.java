@@ -7,6 +7,9 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "orders")
@@ -22,6 +25,16 @@ public class CustomerOrder {
 
     @Column(name = "total_amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal subtotal;
+
+    @Column(name = "shipping_fee", nullable = false, precision = 10, scale = 2)
+    private BigDecimal shippingFee = BigDecimal.ZERO;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "shipping_address_snapshot", columnDefinition = "jsonb")
+    private Map<String, String> shippingAddressSnapshot;
 
     @Column(nullable = false, length = 3)
     private String currency = "INR";
@@ -48,6 +61,16 @@ public class CustomerOrder {
     public CustomerOrder(User user, BigDecimal totalAmount, String currency) {
         this.user = user;
         this.totalAmount = totalAmount;
+        this.subtotal = totalAmount;
+        this.currency = currency;
+    }
+
+    public CustomerOrder(User user, BigDecimal subtotal, BigDecimal shippingFee, Map<String, String> addressSnapshot, String currency) {
+        this.user = user;
+        this.subtotal = subtotal;
+        this.shippingFee = shippingFee;
+        this.totalAmount = subtotal.add(shippingFee);
+        this.shippingAddressSnapshot = addressSnapshot;
         this.currency = currency;
     }
 
@@ -73,8 +96,19 @@ public class CustomerOrder {
     }
 
     public void markPaid() {
-        this.status = OrderStatus.PAID;
+        boolean digital = items.stream().anyMatch(item -> item.getProductType() == CartProductType.DIGITAL);
+        boolean physical = items.stream().anyMatch(item -> item.getProductType() == CartProductType.PHYSICAL);
+        this.status = digital && physical ? OrderStatus.PARTIALLY_FULFILLED : OrderStatus.PAID;
         this.paidAt = Instant.now();
+    }
+
+    public void markFulfilledIfComplete() {
+        boolean done = items.stream().filter(item -> item.getProductType() == CartProductType.PHYSICAL)
+                .allMatch(item -> item.getFulfillmentStatus() == FulfillmentStatus.DELIVERED
+                        || item.getFulfillmentStatus() == FulfillmentStatus.CANCELLED
+                        || item.getFulfillmentStatus() == FulfillmentStatus.RETURNED
+                        || item.getFulfillmentStatus() == FulfillmentStatus.RTO);
+        if (done && items.stream().anyMatch(item -> item.getProductType() == CartProductType.PHYSICAL)) status = OrderStatus.FULFILLED;
     }
 
     public void markPaymentRejected() {
@@ -90,6 +124,8 @@ public class CustomerOrder {
         this.status = OrderStatus.CANCELLED;
     }
 
+    public void expire() { this.status = OrderStatus.EXPIRED; }
+
     public Long getId() {
         return id;
     }
@@ -101,6 +137,10 @@ public class CustomerOrder {
     public BigDecimal getTotalAmount() {
         return totalAmount;
     }
+
+    public BigDecimal getSubtotal() { return subtotal; }
+    public BigDecimal getShippingFee() { return shippingFee; }
+    public Map<String, String> getShippingAddressSnapshot() { return shippingAddressSnapshot; }
 
     public String getCurrency() {
         return currency;
@@ -121,4 +161,6 @@ public class CustomerOrder {
     public Instant getPaidAt() {
         return paidAt;
     }
+
+    public Instant getUpdatedAt() { return updatedAt; }
 }

@@ -1,0 +1,25 @@
+{
+  "source": "Wikimedia Commons",
+  "assets": [
+    {
+      "fileTitle": "File:Flowers, images.jpg",
+      "filename": "botanical-flowers.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flowers,_images.jpg"
+    },
+    {
+      "fileTitle": "File:Green leaves - Kew Gardens.JPG",
+      "filename": "green-leaves.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Green_leaves_-_Kew_Gardens.JPG"
+    },
+    {
+      "fileTitle": "File:Nature-branches-leaf-leaves (24030484050).jpg",
+      "filename": "leaf-study.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nature-branches-leaf-leaves_(24030484050).jpg"
+    },
+    {
+      "fileTitle": "File:Landscape with clouds.jpg",
+      "filename": "open-landscape.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Landscape_with_clouds.jpg"
+    }
+  ]
+}

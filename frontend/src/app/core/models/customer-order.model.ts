@@ -1,17 +1,24 @@
 export type OrderStatus =
-  'PENDING_PAYMENT' | 'PAYMENT_SUBMITTED' | 'PAID' | 'CANCELLED' | 'EXPIRED';
+  'PENDING_PAYMENT' | 'PAYMENT_SUBMITTED' | 'PAID' | 'PARTIALLY_FULFILLED' | 'FULFILLED' | 'CANCELLED' | 'EXPIRED';
 
 export type PaymentStatus = 'PENDING' | 'SUBMITTED' | 'VERIFIED' | 'REJECTED' | 'FAILED';
 
 export type PaymentMethod = 'UPI_MANUAL' | 'RAZORPAY';
 
 export interface CustomerOrderItem {
-  ebookId: number;
+  ebookId: number | null;
   ebookTitle: string;
   authorId: number | null;
   unitPrice: number;
   currency: string;
   quantity: number;
+  productType?: 'DIGITAL' | 'PHYSICAL';
+  physicalBookId?: number | null;
+  fulfillmentStatus?: string | null;
+  courierName?: string | null;
+  trackingNumber?: string | null;
+  trackingUrl?: string | null;
+  orderItemId?: number | null;
 }
 
 export interface CustomerPaymentAttempt {
@@ -36,6 +43,9 @@ export interface CustomerOrder {
   latestPayment: CustomerPaymentAttempt | null;
   createdAt: string;
   paidAt: string | null;
+  subtotal?: number;
+  shippingFee?: number;
+  shippingAddressSnapshot?: Record<string, string> | null;
 }
 
 /**
@@ -74,4 +84,14 @@ export interface SpringPage<T> {
   size: number;
   totalElements: number;
   totalPages: number;
+}
+
+export interface CheckoutSummary {
+  subtotal: number;
+  discount: number;
+  shippingFee: number;
+  totalAmount: number;
+  currency: string;
+  itemCount: number;
+  distinctBookCount: number;
 }

@@ -68,6 +68,12 @@ public class GlobalExceptionHandler {
                 ));
     }
 
+    @ExceptionHandler(CheckoutException.class)
+    public ResponseEntity<ApiResponse<Void>> handleCheckoutException(CheckoutException exception) {
+        return ResponseEntity.status(exception.getStatus()).body(
+                ApiResponse.failure(exception.getCode(), exception.getMessage(), List.of()));
+    }
+
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ApiResponse<Void>> handleIllegalState(IllegalStateException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT)

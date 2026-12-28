@@ -1,0 +1,49 @@
+<section class="relative isolate w-full overflow-hidden bg-[#102b20] text-[#f7f3ea]" role="region" aria-roledescription="carousel" aria-label="Qalam &amp; Leaf featured books" tabindex="0" (keydown)="onKeydown($event)" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_73%_45%,rgba(197,160,89,.2),transparent_45%)]"></div>
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:linear-gradient(45deg,transparent_49.5%,#c5a059_50%,transparent_50.5%)] [background-size:46px_46px]"></div>
+
+  <div class="relative grid min-h-[680px] w-full items-center gap-2 px-5 py-12 sm:px-8 md:min-h-[640px] md:grid-cols-[.95fr_1.05fr] md:py-14 lg:px-12 xl:min-h-[700px]">
+    <div class="max-w-[620px] py-4 md:py-10">
+      <p class="mb-6 inline-flex items-center gap-2 rounded-full border border-[#c5a059]/70 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#e4c379] sm:text-xs">
+        <span aria-hidden="true" class="size-1.5 rounded-full bg-[#c5a059]"></span>{{ activeSlide().eyebrow }}
+      </p>
+      <h1 class="max-w-[620px] font-display text-[clamp(2.8rem,6vw,5.5rem)] leading-[.99] tracking-[-.035em] text-[#fffdf8]">{{ activeSlide().title }}</h1>
+      <p class="mt-6 max-w-[510px] text-base leading-7 text-[#f7f3ea]/80 sm:text-lg sm:leading-8">{{ activeSlide().description }}</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a routerLink="/catalogue" class="inline-flex min-h-14 items-center justify-center bg-[#c5a059] px-6 font-semibold text-[#15291e] transition-colors hover:bg-[#e1c17d] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7f3ea]">Browse eBooks <span aria-hidden="true" class="ml-2">→</span></a>
+        <a routerLink="/print-books" class="inline-flex min-h-14 items-center justify-center border border-[#f7f3ea]/45 px-6 font-semibold text-[#fffdf8] transition-colors hover:border-[#e1c17d] hover:text-[#e1c17d] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e1c17d]">Explore Books</a>
+      </div>
+    </div>
+
+    <div class="relative mx-auto mt-5 h-[360px] w-full max-w-[610px] touch-pan-y sm:h-[430px] md:mt-0 md:h-[460px] lg:h-[520px]">
+      <p class="sr-only" aria-live="polite" aria-atomic="true">Slide {{ activeIndex() + 1 }} of {{ slides().length }}: {{ activeSlide().eyebrow }}</p>
+      @for (cover of activeSlide().covers; track cover.title; let coverIndex = $index) {
+        <article class="absolute left-1/2 top-1/2 aspect-[3/4] w-[clamp(132px,39vw,220px)] overflow-hidden border border-[#e4d6b6]/75 bg-[#344b3b] shadow-[0_22px_52px_rgba(0,0,0,.38)] transition-transform duration-500 motion-reduce:transition-none sm:w-[clamp(164px,25vw,250px)] md:w-[clamp(168px,21vw,255px)]" [style.transform]="coverTransform(coverIndex)" [style.z-index]="coverIndex === 1 ? 20 : 10 + coverIndex" [attr.aria-label]="cover.title + ' original digital book mockup'">
+          @if (!failedImages().has(cover.image)) {
+            <img [src]="cover.image" [alt]="cover.alt" width="600" height="800" [attr.loading]="activeIndex() === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="activeIndex() === 0 && coverIndex === 1 ? 'high' : 'auto'" (error)="onImageError(cover.image)" class="absolute inset-0 h-full w-full object-cover" />
+            <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-[#102318]/95 via-[#102318]/30 to-[#102318]/5"></div>
+          } @else {
+            <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-br {{ cover.tint }}"></div>
+            <div aria-hidden="true" class="absolute inset-4 border border-white/45 sm:inset-5"></div>
+            <div aria-hidden="true" class="absolute left-1/2 top-[38%] size-20 -translate-x-1/2 rounded-full border border-white/40 sm:size-28"></div>
+          }
+          <div class="absolute inset-x-0 bottom-0 p-4 text-white sm:p-5">
+            <p class="mb-3 text-[8px] font-semibold uppercase tracking-[0.16em] text-white/80 sm:text-[9px]">Qalam &amp; Leaf · Digital edition</p>
+            <h2 class="font-display text-2xl leading-[1.05] sm:text-3xl">{{ cover.title }}</h2>
+          </div>
+        </article>
+      }
+
+      <button type="button" class="absolute left-0 top-1/2 z-30 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-[#f7f3ea]/35 bg-[#102b20]/75 text-xl text-[#fffdf8] backdrop-blur-sm hover:border-[#e1c17d] hover:text-[#e1c17d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e1c17d] sm:left-2 sm:size-13" aria-label="Previous featured image" (click)="move(-1)"><span aria-hidden="true">‹</span></button>
+      <button type="button" class="absolute right-0 top-1/2 z-30 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-[#f7f3ea]/35 bg-[#102b20]/75 text-xl text-[#fffdf8] backdrop-blur-sm hover:border-[#e1c17d] hover:text-[#e1c17d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e1c17d] sm:right-2 sm:size-13" aria-label="Next featured image" (click)="move(1)"><span aria-hidden="true">›</span></button>
+
+      <div class="absolute bottom-0 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2" role="group" aria-label="Choose a hero slide">
+        @for (slide of slides(); track slide.title; let index = $index) {
+          <button type="button" class="grid size-8 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#e1c17d]" [attr.aria-label]="'Show slide ' + (index + 1) + ': ' + slide.eyebrow" [attr.aria-current]="activeIndex() === index ? 'true' : null" (click)="goTo(index)">
+            <span aria-hidden="true" [class]="activeIndex() === index ? 'h-2.5 w-9 rounded-full bg-[#c5a059]' : 'size-2.5 rounded-full bg-[#f7f3ea]/55'"></span>
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+</section>

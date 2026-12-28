@@ -1,0 +1,37 @@
+{
+  "source": "Wikimedia Commons",
+  "assets": [
+    {
+      "filename": "botanical-flowers.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flowers,_images.jpg",
+      "license": "CC0",
+      "author": "Renukarenu1861",
+      "sha256": "cb3f2ae1c7c683ce82e31778679dedd83e20896882d0cd81c8c3dcea643e1678",
+      "retrievedAt": "2026-12-27T07:18:06.243Z"
+    },
+    {
+      "filename": "green-leaves.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Green_leaves_-_Kew_Gardens.JPG",
+      "license": "CC0",
+      "author": "Dinkum",
+      "sha256": "320d7f1d2192fa5c7c76f8086589304186de207934ba35b497e118bdb0cecd8d",
+      "retrievedAt": "2026-12-27T07:18:10.623Z"
+    },
+    {
+      "filename": "leaf-study.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nature-branches-leaf-leaves_(24030484050).jpg",
+      "license": "CC0",
+      "author": "www.Pixel.la Free Stock Photos",
+      "sha256": "5a63a40db58c12b884576d1735c7b45ad5a9e6f46cad0c770be4e32905a2b89b",
+      "retrievedAt": "2026-12-27T07:18:16.107Z"
+    },
+    {
+      "filename": "open-landscape.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Landscape_with_clouds.jpg",
+      "license": "CC0",
+      "author": "Aammell",
+      "sha256": "d266b5bfa1179a6298f1c084e8c539ef81698643f7c45d9adb34d43a30ed2758",
+      "retrievedAt": "2026-12-27T07:18:17.419Z"
+    }
+  ]
+}

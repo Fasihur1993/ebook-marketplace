@@ -2,18 +2,7 @@
 
 <main class="storefront">
   @if (isHome) {
-    <section class="staff-pick" aria-labelledby="home-title">
-      <div class="staff-copy">
-        <p class="eyebrow">A considered collection of digital books</p>
-        <h1 id="home-title">Good books make room for <em>new ways of seeing.</em></h1>
-        <p class="staff-note">Independent voices, lasting ideas, and a little more time with the subjects that matter to you.</p>
-        <a class="button button-dark" href="#collection">Browse the shelves</a>
-      </div>
-      <div class="cover-stage" aria-label="Illustrated Reading Room book jacket">
-        <div class="hero-cover"><span>READING<br />ROOM<br />EDITIONS</span><strong>Notes<br />for a<br />curious life</strong><small>A collection of ideas</small></div>
-        <p class="cover-caption">A good place to begin</p>
-      </div>
-    </section>
+    <app-hero-image-carousel />
   }
 
   <section id="collection" class="catalogue" aria-labelledby="catalogue-title">
@@ -87,7 +76,7 @@
     <section class="home-blogs" aria-labelledby="home-blogs-title">
       <div class="home-blogs-heading">
         <div>
-          <p class="eyebrow">From the Reading Room</p>
+          <p class="eyebrow">From Qalam &amp; Leaf</p>
           <h2 id="home-blogs-title">New on the blog</h2>
           <p class="intro">Fresh notes, reading lists, and ideas from our editors.</p>
         </div>

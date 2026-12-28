@@ -11,6 +11,35 @@
         @for (item of cart.items(); track item.productType + '-' + item.productId) {
           <article class="checkout-item"><div class="checkout-cover" aria-hidden="true">{{ item.title }}</div><div class="checkout-item-copy"><h3>{{ item.title }}</h3><p>{{ item.productType === 'DIGITAL' ? 'Digital edition · PDF' : 'Print edition' }}</p></div><strong>{{ formatPrice(item.unitPrice * item.quantity, item.currency) }}</strong></article>
         }
+        @if (containsPhysical()) {
+          <section class="payment-choice" aria-labelledby="shipping-title">
+            <h3 id="shipping-title">Delivery address</h3>
+            <p>Physical books ship within India. Enter a 10-digit mobile number and 6-digit PIN code.</p>
+            @if (addresses().length && !useNewAddress()) {
+              <label class="address-select">Saved address
+                <select [value]="selectedAddressId()" (change)="selectedAddressId.set(+$any($event.target).value)">
+                  @for (address of addresses(); track address.id) {
+                    <option [value]="address.id">{{address.fullName}} · {{address.addressLine1}}, {{address.city}} {{address.postalCode}}{{address.defaultAddress ? ' · Default' : ''}}</option>
+                  }
+                </select>
+              </label>
+            }
+            <button class="text-button" type="button" (click)="useNewAddress.set(!useNewAddress())">{{useNewAddress() ? 'Use a saved address' : 'Enter a new address'}}</button>
+            @if (useNewAddress()) {
+              <form class="address-form" [formGroup]="addressForm" aria-label="Shipping address">
+                <label>Full name<input autocomplete="name" formControlName="fullName" required></label>
+                <label>Phone number<input autocomplete="tel" inputmode="numeric" maxlength="10" formControlName="phoneNumber" required></label>
+                <label class="wide">Address line 1<input autocomplete="address-line1" formControlName="addressLine1" required></label>
+                <label class="wide">Address line 2 (optional)<input autocomplete="address-line2" formControlName="addressLine2"></label>
+                <label>Landmark (optional)<input formControlName="landmark"></label>
+                <label>City<input autocomplete="address-level2" formControlName="city" required></label>
+                <label>State<input autocomplete="address-level1" formControlName="state" required></label>
+                <label>PIN code<input autocomplete="postal-code" inputmode="numeric" maxlength="6" formControlName="postalCode" required></label>
+              </form>
+              <p class="address-hint">Country: India</p>
+            }
+          </section>
+        }
         <section class="payment-choice" aria-labelledby="payment-choice-title">
           <h3 id="payment-choice-title">Choose how to pay</h3>
           <label class="payment-option" [class.selected]="paymentChoice() === 'RAZORPAY'">
@@ -24,11 +53,10 @@
           </label>
         </section>
         <div class="payment-note"><span class="note-mark" aria-hidden="true">i</span><p>Books are added to My Library only after the payment is confirmed. For manual UPI, an administrator reviews your submitted payment.</p></div>
-        @if (containsPhysical()) { <p class="checkout-warning" role="status">Print editions are not available for checkout yet. Remove them from your cart to continue.</p> }
         @if (error()) { <p class="checkout-error" role="alert">{{ error() }}</p> }
         @if (ownedBooks.error()) { <button class="retry-library-check" type="button" (click)="ownedBooks.retry()">Retry library check</button> }
       </section>
-      <aside class="checkout-summary" aria-labelledby="summary-title"><h2 id="summary-title">Order summary</h2><div class="summary-row"><span>{{ cart.itemCount() }} {{ cart.itemCount() === 1 ? 'book' : 'books' }}</span><span>{{ formatPrice(cart.subtotal(), cart.currency()) }}</span></div><div class="summary-row total"><strong>Total</strong><strong>{{ formatPrice(cart.subtotal(), cart.currency()) }}</strong></div><button class="button button-dark place-order" type="button" [disabled]="submitting() || verifying() || containsPhysical() || !ownedBooks.ready()" (click)="placeOrder()">@if (submitting()) { Preparing checkout… } @else if (verifying()) { Confirming payment… } @else if (pendingPaymentVerification()) { Retry payment confirmation } @else if (paymentChoice() === 'RAZORPAY') { Pay with Razorpay } @else { Create UPI order }</button><p class="secure-copy">Your payment is confirmed by the server before library access is granted.</p></aside>
+      <aside class="checkout-summary" aria-labelledby="summary-title"><h2 id="summary-title">Order summary</h2>@if(summaryLoading()){<p class="secure-copy" role="status">Calculating current prices…</p>}@if(summary();as totals){<div class="summary-row"><span>Subtotal</span><span>{{formatPrice(totals.subtotal,totals.currency)}}</span></div>@if(totals.discount>0){<div class="summary-row"><span>Discount</span><span>−{{formatPrice(totals.discount,totals.currency)}}</span></div>}@if(totals.shippingFee>0 || containsPhysical()){<div class="summary-row"><span>Shipping</span><span>{{formatPrice(totals.shippingFee,totals.currency)}}</span></div>}<div class="summary-row total"><strong>Total</strong><strong>{{formatPrice(totals.totalAmount,totals.currency)}}</strong></div>}@else{<div class="summary-row"><span>Subtotal</span><span>{{formatPrice(cart.subtotal(),cart.currency())}}</span></div><div class="summary-row total"><strong>Total</strong><strong>{{formatPrice(cart.subtotal(),cart.currency())}}</strong></div>}<button class="button button-dark place-order" type="button" [disabled]="submitting() || verifying() || summaryLoading() || !ownedBooks.ready()" (click)="placeOrder()">@if (submitting()) { Preparing checkout… } @else if (verifying()) { Confirming payment… } @else if (pendingPaymentVerification()) { Retry payment confirmation } @else if (paymentChoice() === 'RAZORPAY') { Pay with Razorpay } @else { Create UPI order }</button><p class="secure-copy">The server confirms current prices, stock, shipping and your final total before payment.</p></aside>
     </div>
   }
 </main>

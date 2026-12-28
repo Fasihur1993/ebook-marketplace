@@ -24,6 +24,14 @@ import { BlogDetailComponent } from './features/admin/blog-detail.component';
 import { BlogManagerComponent } from './features/admin/blog-manager.component';
 import { BlogEditorComponent } from './features/admin/blog-editor.component';
 import { BlogCommentsComponent } from './features/admin/blog-comments.component';
+import { PhysicalBookListComponent } from './features/physical-books/physical-book-list.component';
+import { PhysicalBookDetailComponent } from './features/physical-books/physical-book-detail.component';
+import { PhysicalBookManagerComponent } from './features/admin/physical-book-manager.component';
+import { PhysicalBookEditorComponent } from './features/admin/physical-book-editor.component';
+import { CustomerAddressesComponent } from './features/account/addresses/customer-addresses.component';
+import { PhysicalFulfillmentComponent } from './features/admin/physical-fulfillment.component';
+import { PhysicalRefundsComponent } from './features/admin/physical-refunds.component';
+import { HeroCarouselEditorComponent } from './features/admin/hero-carousel-editor.component';
 
 export const routes: Routes = [
   {
@@ -59,6 +67,12 @@ export const routes: Routes = [
     data: { roles: ['CUSTOMER', 'ADMIN'] },
   },
   {
+    path: 'account/addresses',
+    component: CustomerAddressesComponent,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['CUSTOMER', 'ADMIN'] },
+  },
+  {
     path: 'account/library',
     component: MyLibraryComponent,
     canActivate: [authGuard, roleGuard],
@@ -68,6 +82,8 @@ export const routes: Routes = [
   { path: 'checkout', component: CheckoutComponent },
   { path: 'blogs', component: BlogListComponent },
   { path: 'blogs/:slug', component: BlogDetailComponent },
+  { path: 'print-books', component: PhysicalBookListComponent },
+  { path: 'print-books/:slug', component: PhysicalBookDetailComponent },
   {
     path: 'admin',
     component: AdminLayoutComponent,
@@ -98,6 +114,12 @@ export const routes: Routes = [
       { path: 'blogs/create', component: BlogEditorComponent },
       { path: 'blogs/comments', component: BlogCommentsComponent },
       { path: 'blogs/:id', component: BlogEditorComponent },
+      { path: 'physical-books', component: PhysicalBookManagerComponent },
+      { path: 'physical-books/create', component: PhysicalBookEditorComponent },
+      { path: 'physical-books/:id', component: PhysicalBookEditorComponent },
+      { path: 'fulfillment', component: PhysicalFulfillmentComponent },
+      { path: 'refunds', component: PhysicalRefundsComponent },
+      { path: 'hero-carousel', component: HeroCarouselEditorComponent },
     ],
   },
   {

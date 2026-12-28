@@ -1,0 +1,33 @@
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { AddressRequest, CustomerAddress } from '../../../core/models/customer-address.model';
+import { CustomerAddressApiService } from '../../../core/services/customer-address-api.service';
+
+@Component({
+  selector: 'app-customer-addresses', standalone: true, imports: [ReactiveFormsModule, RouterLink],
+  template: `
+    <main class="addresses"><a routerLink="/account/orders">← My Orders</a><header><p>YOUR ACCOUNT</p><h1>Delivery addresses</h1><span>Manage addresses for physical book orders in India.</span></header>
+    @if (error()) { <p class="error" role="alert">{{error()}}</p> }
+    <form [formGroup]="form" (ngSubmit)="save()"><h2>{{editingId() ? 'Edit address' : 'Add an address'}}</h2><div class="grid">
+      <label>Full name<input autocomplete="name" formControlName="fullName" required></label><label>Phone number<input autocomplete="tel" inputmode="numeric" maxlength="10" formControlName="phoneNumber" required></label>
+      <label class="wide">Address line 1<input autocomplete="address-line1" formControlName="addressLine1" required></label><label class="wide">Address line 2 (optional)<input autocomplete="address-line2" formControlName="addressLine2"></label>
+      <label>Landmark (optional)<input formControlName="landmark"></label><label>City<input autocomplete="address-level2" formControlName="city" required></label><label>State<input autocomplete="address-level1" formControlName="state" required></label><label>PIN code<input autocomplete="postal-code" inputmode="numeric" maxlength="6" formControlName="postalCode" required></label>
+    </div><label class="default"><input type="checkbox" formControlName="defaultAddress"> Set as default address</label><button [disabled]="saving()||form.invalid">{{saving()?'Saving…':editingId()?'Save changes':'Add address'}}</button>@if(editingId()){<button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>}</form>
+    <section class="list" aria-label="Saved addresses"><h2>Saved addresses</h2>@if(!addresses().length){<p>No saved addresses yet.</p>}@for(address of addresses();track address.id){<article><h3>{{address.fullName}} @if(address.defaultAddress){<small>Default</small>}</h3><p>{{address.addressLine1}}@if(address.addressLine2){, {{address.addressLine2}}}<br>{{address.city}}, {{address.state}} {{address.postalCode}}, India<br>{{address.phoneNumber}}</p><div><button type="button" (click)="edit(address)">Edit</button>@if(!address.defaultAddress){<button type="button" (click)="makeDefault(address)">Make default</button>}<button type="button" class="danger" (click)="remove(address)">Delete</button></div></article>}</section>
+    </main>`,
+  styles: [`.addresses{width:100%;max-width:none;margin:40px 0;padding:0 clamp(18px,3vw,56px);color:#25251f}.addresses>a{color:#8c6d3f;text-decoration:none}.addresses header{margin:28px 0}.addresses header p{font-size:11px;letter-spacing:.16em;color:#9a7a49}.addresses h1{font:40px Georgia,serif;margin:8px 0}.addresses header span,.list>p{color:#77766e;font-size:14px}.addresses form,.list article{padding:22px;border:1px solid #e9e5dc;background:#fff}.addresses form h2,.list h2{font:24px Georgia,serif;margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid label{display:grid;gap:6px;font-size:13px;font-weight:600}.grid .wide{grid-column:1/-1}.grid input{padding:11px;border:1px solid #d8d2c7;font:inherit}.default{display:flex;align-items:center;gap:8px;margin:16px 0;font-size:13px}.addresses button{margin:6px 8px 0 0;padding:10px 14px;border:0;background:#252923;color:white;cursor:pointer}.addresses button:disabled{opacity:.5}.addresses .secondary{background:#eee9df;color:#25251f}.addresses .danger{background:#f4e8e6;color:#8b332c}.list{margin-top:30px}.list article{margin:12px 0}.list h3{margin:0}.list h3 small{margin-left:8px;color:#8c6d3f;font:600 11px Arial}.list article p{line-height:1.6;color:#666;font-size:14px}.error{color:#9c332e}@media(max-width:550px){.grid{grid-template-columns:1fr}.grid .wide{grid-column:auto}.addresses h1{font-size:34px}}`],
+})
+export class CustomerAddressesComponent implements OnInit {
+  private readonly api = inject(CustomerAddressApiService); private readonly fb = inject(FormBuilder); private readonly destroyRef = inject(DestroyRef);
+  readonly addresses = signal<CustomerAddress[]>([]); readonly editingId = signal<number | null>(null); readonly saving = signal(false); readonly error = signal('');
+  readonly form = this.fb.nonNullable.group({fullName:['',[Validators.required,Validators.maxLength(120)]],phoneNumber:['',[Validators.required,Validators.pattern(/^[6-9]\d{9}$/)]],addressLine1:['',[Validators.required]],addressLine2:[''],landmark:[''],city:['',[Validators.required]],state:['',[Validators.required]],postalCode:['',[Validators.required,Validators.pattern(/^\d{6}$/)]],country:['India'],defaultAddress:[false]});
+  ngOnInit():void{this.load()}
+  load():void{this.api.list().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:items=>this.addresses.set(items),error:()=>this.error.set('Addresses could not be loaded.')})}
+  save():void{if(this.form.invalid)return;this.saving.set(true);this.error.set('');const v=this.form.getRawValue();const request:AddressRequest={...v,addressLine2:v.addressLine2||null,landmark:v.landmark||null};const id=this.editingId();const op=id?this.api.update(id,request):this.api.create(request);op.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:()=>{this.saving.set(false);this.cancelEdit();this.load()},error:e=>{this.saving.set(false);this.error.set(e.error?.message||'Address could not be saved.')}})}
+  edit(a:CustomerAddress):void{this.editingId.set(a.id);this.form.patchValue({...a,addressLine2:a.addressLine2||'',landmark:a.landmark||''})}
+  cancelEdit():void{this.editingId.set(null);this.form.reset({fullName:'',phoneNumber:'',addressLine1:'',addressLine2:'',landmark:'',city:'',state:'',postalCode:'',country:'India',defaultAddress:false})}
+  remove(a:CustomerAddress):void{this.api.remove(a.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:()=>this.load(),error:e=>this.error.set(e.error?.message||'Address could not be deleted.')})}
+  makeDefault(a:CustomerAddress):void{this.api.makeDefault(a.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:()=>this.load(),error:e=>this.error.set(e.error?.message||'Default address could not be changed.')})}
+}

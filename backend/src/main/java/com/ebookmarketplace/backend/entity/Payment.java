@@ -169,6 +169,13 @@ public class Payment {
         this.rejectionReason = reason.trim();
     }
 
+    public void expire() {
+        if (status == PaymentStatus.PENDING || status == PaymentStatus.SUBMITTED) {
+            status = PaymentStatus.FAILED;
+            rejectionReason = "Payment window expired; please place a new order.";
+        }
+    }
+
     @PrePersist
     protected void onCreate() {
         Instant now = Instant.now();

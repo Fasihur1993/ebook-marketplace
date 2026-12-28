@@ -10,13 +10,13 @@
     <div class="detail-layout">
       <div class="detail-art">
         @if (!coverError()) { <img class="main-cover" [src]="coverUrl()" [alt]="book.title + ' cover'" (load)="coverLoading.set(false)" (error)="coverError.set(true)" /> }
-        @else { <div class="cover-fallback"><small>{{ book.categoryName }}</small><strong>{{ book.title }}</strong><small>Reading Room digital edition</small></div> }
+        @else { <div class="cover-fallback"><small>{{ book.categoryName }}</small><strong>{{ book.title }}</strong><small>Qalam &amp; Leaf digital edition</small></div> }
         @if (coverLoading() && !coverError()) { <span class="cover-loading" aria-hidden="true"></span> }
       </div>
       <section class="book-detail" aria-labelledby="book-title">
         <p class="eyebrow">{{ book.categoryName }}</p>
         <h1 id="book-title">{{ book.title }}</h1>
-        <p class="byline">A digital book from the Reading Room shelves</p>
+        <p class="byline">A digital book from the Qalam &amp; Leaf shelves</p>
         <p class="description">{{ book.description }}</p>
         <div class="facts">
           <div><span>Language</span><strong>{{ book.language }}</strong></div>

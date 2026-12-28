@@ -8,8 +8,11 @@ import { CartService } from '../../core/services/cart.service';
 import { CustomerOrderApiService, RazorpayOrderResponse } from '../../core/services/customer-order-api.service';
 import { CustomerPaymentApiService } from '../../core/services/customer-payment-api.service';
 import { OwnedBooksService } from '../../core/services/owned-books.service';
-import { CreateOrderResponse } from '../../core/models/customer-order.model';
+import { CheckoutSummary, CreateOrderResponse } from '../../core/models/customer-order.model';
 import { StoreHeaderComponent } from '../../shared/components/store-header/store-header.component';
+import { CustomerAddress, AddressRequest } from '../../core/models/customer-address.model';
+import { CustomerAddressApiService } from '../../core/services/customer-address-api.service';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 interface RazorpaySuccess {
   razorpay_payment_id: string;
@@ -43,7 +46,7 @@ declare global {
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [RouterLink, StoreHeaderComponent],
+  imports: [RouterLink, StoreHeaderComponent, ReactiveFormsModule],
   templateUrl: './checkout.component.html',
   styleUrl: './checkout.component.scss',
 })
@@ -55,6 +58,8 @@ export class CheckoutComponent {
   private readonly authState = inject(AuthStateService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly addressesApi = inject(CustomerAddressApiService);
+  private readonly fb = inject(FormBuilder);
 
   readonly submitting = signal(false);
   readonly verifying = signal(false);
@@ -64,6 +69,48 @@ export class CheckoutComponent {
   readonly pendingRazorpayOrder = signal<RazorpayOrderResponse | null>(null);
   readonly pendingPaymentVerification = signal<RazorpaySuccess | null>(null);
   readonly containsPhysical = computed(() => this.cart.items().some((item) => item.productType !== 'DIGITAL'));
+  readonly addresses = signal<CustomerAddress[]>([]);
+  readonly selectedAddressId = signal<number | null>(null);
+  readonly useNewAddress = signal(false);
+  readonly summary = signal<CheckoutSummary | null>(null);
+  readonly summaryLoading = signal(false);
+  readonly addressForm = this.fb.nonNullable.group({
+    fullName: ['', [Validators.required, Validators.maxLength(120)]],
+    phoneNumber: ['', [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)]],
+    addressLine1: ['', [Validators.required, Validators.maxLength(240)]],
+    addressLine2: [''], landmark: [''],
+    city: ['', [Validators.required, Validators.maxLength(100)]],
+    state: ['', [Validators.required, Validators.maxLength(100)]],
+    postalCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
+    country: ['India'], defaultAddress: [false],
+  });
+
+  constructor() {
+    if (this.authState.isAuthenticated()) {
+      this.loadAddresses();
+      this.loadSummary();
+    }
+  }
+
+  private loadSummary(): void {
+    this.summaryLoading.set(true);
+    this.orderApi.checkoutSummary().pipe(finalize(() => this.summaryLoading.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (response) => this.summary.set(response.data ?? null),
+      error: (httpError) => this.error.set(httpError.error?.message || 'The server could not calculate your current order total.'),
+    });
+  }
+
+  private loadAddresses(): void {
+    this.addressesApi.list().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (addresses) => {
+        this.addresses.set(addresses);
+        const preferred = addresses.find((address) => address.defaultAddress) ?? addresses[0];
+        if (preferred) this.selectedAddressId.set(preferred.id);
+        else this.useNewAddress.set(true);
+      },
+      error: () => this.error.set('Saved addresses could not be loaded. You can still enter an address below.'),
+    });
+  }
 
   formatPrice(price: number, currency: string): string {
     return new Intl.NumberFormat('en-IN', {
@@ -97,8 +144,13 @@ export class CheckoutComponent {
       this.router.navigate(['/login'], { queryParams: { returnUrl: '/checkout' } });
       return;
     }
-    if (this.containsPhysical()) {
-      this.error.set('Print editions cannot be checked out yet. Remove them from your cart to continue.');
+    if (this.containsPhysical() && !this.useNewAddress() && !this.selectedAddressId()) {
+      this.error.set('Choose a saved shipping address or enter a new one.');
+      return;
+    }
+    if (this.containsPhysical() && this.useNewAddress() && this.addressForm.invalid) {
+      this.addressForm.markAllAsTouched();
+      this.error.set('Complete the required delivery fields, including a valid mobile number and 6-digit PIN code.');
       return;
     }
 
@@ -118,20 +170,18 @@ export class CheckoutComponent {
       return;
     }
 
-    const ebookIds = this.cart.items().map((item) => item.productId);
-    if (
-      ebookIds.length > 20 ||
-      ebookIds.some((id) => !Number.isInteger(id) || id <= 0) ||
-      new Set(ebookIds).size !== ebookIds.length ||
-      this.cart.items().some((item) => item.quantity !== 1)
-    ) {
+    if (this.cart.items().length > 20 || this.cart.items().some((item) => !Number.isInteger(item.productId) || item.productId <= 0)) {
       this.error.set('Your cart needs a quick review. Return to your cart and try again.');
       return;
     }
 
+    const shippingAddress: AddressRequest | null = this.containsPhysical() && this.useNewAddress()
+      ? { ...this.addressForm.getRawValue(), addressLine2: this.addressForm.controls.addressLine2.value || null, landmark: this.addressForm.controls.landmark.value || null }
+      : null;
+
     this.submitting.set(true);
     this.orderApi
-      .createOrder(ebookIds)
+      .checkout(this.containsPhysical() && !this.useNewAddress() ? this.selectedAddressId() : null, shippingAddress, this.paymentChoice())
       .pipe(finalize(() => this.submitting.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -182,7 +232,7 @@ export class CheckoutComponent {
         key: providerOrder.keyId,
         amount: providerOrder.amount,
         currency: providerOrder.currency,
-        name: 'Reading Room',
+        name: 'Qalam & Leaf',
         description: `Digital book order ${order.orderId}`,
         order_id: providerOrder.providerOrderId,
         theme: { color: '#30283a' },

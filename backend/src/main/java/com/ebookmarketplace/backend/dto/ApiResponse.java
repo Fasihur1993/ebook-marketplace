@@ -8,8 +8,13 @@ public record ApiResponse<T>(
         String message,
         T data,
         List<String> errors,
-        Instant timestamp
+        Instant timestamp,
+        String errorCode
 ) {
+
+    public ApiResponse(boolean success, String message, T data, List<String> errors, Instant timestamp) {
+        this(success, message, data, errors, timestamp, null);
+    }
 
     public static <T> ApiResponse<T> success(String message, T data) {
         return new ApiResponse<>(
@@ -17,7 +22,8 @@ public record ApiResponse<T>(
                 message,
                 data,
                 List.of(),
-                Instant.now()
+                Instant.now(),
+                null
         );
     }
 
@@ -30,7 +36,12 @@ public record ApiResponse<T>(
                 message,
                 null,
                 errors,
-                Instant.now()
+                Instant.now(),
+                null
         );
+    }
+
+    public static <T> ApiResponse<T> failure(String code, String message, List<String> errors) {
+        return new ApiResponse<>(false, message, null, errors, Instant.now(), code);
     }
 }

@@ -11,6 +11,7 @@ public interface OrderItemRepository
         extends JpaRepository<OrderItem, Long> {
 
     List<OrderItem> findAllByOrderId(Long orderId);
+    java.util.Optional<OrderItem> findByIdAndOrderId(Long id, Long orderId);
 
     boolean existsByOrderIdAndEbookId(
             Long orderId,

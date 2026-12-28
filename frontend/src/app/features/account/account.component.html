@@ -1,6 +1,6 @@
 <div class="account-page">
     <header class="account-header">
-        <a routerLink="/" class="brand">Ebook Marketplace</a>
+        <a routerLink="/" class="brand" aria-label="Qalam & Leaf home"><img src="/logo.png" alt="" width="150" height="54" class="h-12 w-auto rounded-full object-cover [clip-path:circle(46%_at_50%_50%)]" /></a>
 
         <a routerLink="/" class="back-link">
             Back to bookstore
@@ -19,11 +19,6 @@
             <div class="profile-details">
                 <div class="profile-avatar">
                     {{ user.email.charAt(0).toUpperCase() }}
-                </div>
-
-                <div class="profile-field">
-                    <span>Account ID</span>
-                    <strong>{{ user.id }}</strong>
                 </div>
 
                 <div class="profile-field">

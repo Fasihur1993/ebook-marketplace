@@ -6,13 +6,16 @@
 
   <!-- Sidebar -->
   <aside
-    class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-[#252923] text-white transition-transform duration-300 lg:translate-x-0"
+    id="admin-sidebar"
+    class="fixed inset-y-0 left-0 z-50 flex h-dvh w-64 flex-col overflow-hidden bg-[#252923] text-white transition-transform duration-300 lg:translate-x-0"
     [class.-translate-x-full]="!isMobileMenuOpen()"
+    [class.desktop-sidebar-closed]="!isDesktopSidebarOpen()"
   >
     <!-- Brand -->
     <div class="flex h-20 items-center justify-between border-b border-white/10 px-6">
-      <a routerLink="/" class="font-display text-2xl tracking-wide">
-        Book<span class="text-[#c5a16b]">store</span>
+      <a routerLink="/" class="inline-flex items-center gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E2BD75]" aria-label="Qalam & Leaf home">
+        <img src="/logo.png" alt="" width="152" height="56" class="h-12 w-12 rounded-full object-cover [clip-path:circle(46%_at_50%_50%)]" />
+        <span class="font-display text-lg font-semibold tracking-wide text-white">Qalam &amp; Leaf</span>
       </a>
 
       <button
@@ -26,7 +29,7 @@
     </div>
 
     <!-- Navigation -->
-    <nav class="flex-1 space-y-2 px-4 py-8">
+    <nav aria-label="Admin navigation" class="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-4 py-8 [scrollbar-color:rgba(255,255,255,.35)_transparent] [scrollbar-width:thin]">
       <p class="mb-4 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
         Workspace
       </p>
@@ -47,6 +50,8 @@
           Catalogue
         </p>
 
+        <a routerLink="/admin/hero-carousel" routerLinkActive="!bg-[#c5a16b] !text-[#252923]" (click)="closeMobileMenu()" class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-white/70 transition hover:bg-white/10 hover:text-white">Hero carousel</a>
+
         <a
           routerLink="/admin/ebooks"
           routerLinkActive="!bg-[#c5a16b] !text-[#252923]"
@@ -56,6 +61,7 @@
           <span>▤</span>
           Ebook management
         </a>
+        <a routerLink="/admin/physical-books" routerLinkActive="!bg-[#c5a16b] !text-[#252923]" (click)="closeMobileMenu()" class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-white/70 transition hover:bg-white/10 hover:text-white">Print book inventory</a>
         <a
           routerLink="/admin/categories"
           routerLinkActive="bg-white/10 text-white"
@@ -73,6 +79,8 @@
         </p>
 
         <a routerLink="/admin/blogs" routerLinkActive="!bg-[#c5a16b] !text-[#252923]" (click)="closeMobileMenu()" class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-white/70 transition hover:bg-white/10 hover:text-white">Blog posts</a>
+        <a routerLink="/admin/fulfillment" routerLinkActive="!bg-[#c5a16b] !text-[#252923]" (click)="closeMobileMenu()" class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-white/70 transition hover:bg-white/10 hover:text-white">Physical fulfillment</a>
+        <a routerLink="/admin/refunds" routerLinkActive="!bg-[#c5a16b] !text-[#252923]" (click)="closeMobileMenu()" class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-white/70 transition hover:bg-white/10 hover:text-white">Physical refunds</a>
         <a routerLink="/admin/blogs/comments" routerLinkActive="!bg-[#c5a16b] !text-[#252923]" (click)="closeMobileMenu()" class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-white/70 transition hover:bg-white/10 hover:text-white">Comment review</a>
 
         <a
@@ -88,7 +96,7 @@
     </nav>
 
     <!-- Sidebar footer -->
-    <div class="border-t border-white/10 p-5">
+    <div class="shrink-0 border-t border-white/10 p-5">
       <a
         routerLink="/"
         class="block rounded-lg px-3 py-2 text-sm text-white/60 transition hover:bg-white/10 hover:text-white"
@@ -107,12 +115,22 @@
   </aside>
 
   <!-- Main area -->
-  <div class="min-h-screen lg:pl-64">
+  <div class="admin-main-area min-h-screen">
     <!-- Top navigation -->
     <header
       class="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-[#e8e5df] bg-white px-5 md:px-8"
     >
       <div class="flex items-center gap-4">
+        <button
+          type="button"
+          (click)="toggleDesktopSidebar()"
+          class="hidden size-10 items-center justify-center rounded-md text-xl text-[#252923] hover:bg-[#f1eee8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8e7040] lg:inline-flex"
+          [attr.aria-expanded]="isDesktopSidebarOpen()"
+          aria-controls="admin-sidebar"
+          [attr.aria-label]="isDesktopSidebarOpen() ? 'Hide sidebar' : 'Show sidebar'"
+        >
+          <span aria-hidden="true">{{ isDesktopSidebarOpen() ? '‹' : '☰' }}</span>
+        </button>
         <button
           type="button"
           (click)="toggleMobileMenu()"
@@ -145,7 +163,7 @@
     </header>
 
     <!-- Page content -->
-    <main class="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-10">
+    <main class="w-full px-5 py-8 md:px-8 md:py-10 xl:px-12 2xl:px-16">
       <router-outlet />
     </main>
   </div>

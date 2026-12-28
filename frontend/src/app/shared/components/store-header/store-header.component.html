@@ -1,8 +1,8 @@
 <header class="store-header">
   <div class="header-container">
     <a class="brand" routerLink="/" (click)="closeMobileMenu()">
-      <span class="brand-mark" aria-hidden="true">R</span>
-      <span class="brand-name">Reading Room</span>
+      <img class="brand-logo" src="/logo.png" alt="" width="38" height="38" />
+      <span class="brand-name">Qalam &amp; Leaf</span>
     </a>
 
     <button
@@ -22,11 +22,13 @@
         Home
       </a>
 
-      <a routerLink="/catalogue" routerLinkActive="active">Browse books</a>
+      <a routerLink="/catalogue" routerLinkActive="active">Browse e-books</a>
+      <a routerLink="/print-books" routerLinkActive="active">Books</a>
       <a routerLink="/blogs" routerLinkActive="active">Blogs</a>
 
       @if (isAuthenticated() && !isAdmin()) {
         <a routerLink="/account/orders" routerLinkActive="active"> My Orders </a>
+        <a routerLink="/account/addresses" routerLinkActive="active"> Addresses </a>
 
         <a routerLink="/account/library" routerLinkActive="active"> My Library </a>
       }
@@ -68,13 +70,15 @@
       <a routerLink="/blogs" (click)="closeMobileMenu()">Blogs</a>
 
       @if (!isAdmin()) {
-        <a routerLink="/catalogue" (click)="closeMobileMenu()">Browse books</a>
+        <a routerLink="/catalogue" (click)="closeMobileMenu()">Browse e-books</a>
+        <a routerLink="/print-books" (click)="closeMobileMenu()">Books</a>
         <a routerLink="/cart" (click)="closeMobileMenu()">Cart ({{ cart.itemCount() }})</a>
       }
 
       @if (isAuthenticated() && !isAdmin()) {
         <a routerLink="/account" (click)="closeMobileMenu()">My Account</a>
         <a routerLink="/account/orders" (click)="closeMobileMenu()">My Orders</a>
+        <a routerLink="/account/addresses" (click)="closeMobileMenu()">Delivery addresses</a>
         <a routerLink="/account/library" (click)="closeMobileMenu()">My Library</a>
       }
 

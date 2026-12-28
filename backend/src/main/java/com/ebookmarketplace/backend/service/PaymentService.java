@@ -12,6 +12,7 @@ import com.ebookmarketplace.backend.entity.OrderStatus;
 import com.ebookmarketplace.backend.entity.Payment;
 import com.ebookmarketplace.backend.entity.PaymentMethod;
 import com.ebookmarketplace.backend.entity.PaymentStatus;
+import com.ebookmarketplace.backend.entity.ReservationStatus;
 import com.ebookmarketplace.backend.entity.Purchase;
 import com.ebookmarketplace.backend.repository.CustomerOrderRepository;
 import com.ebookmarketplace.backend.repository.PaymentRepository;
@@ -38,6 +39,7 @@ public class PaymentService {
     private final PurchaseRepository purchaseRepository;
     private final PaymentScreenshotStorageService screenshotStorageService;
     private final RazorpayGateway razorpayGateway;
+    private final InventoryReservationService inventoryReservations;
 
     public PaymentService(
             CurrentUserService currentUserService,
@@ -45,7 +47,8 @@ public class PaymentService {
             PaymentRepository paymentRepository,
             PurchaseRepository purchaseRepository,
             PaymentScreenshotStorageService screenshotStorageService,
-            RazorpayGateway razorpayGateway) {
+            RazorpayGateway razorpayGateway,
+            InventoryReservationService inventoryReservations) {
 
         this.currentUserService = currentUserService;
         this.orderRepository = orderRepository;
@@ -53,6 +56,7 @@ public class PaymentService {
         this.purchaseRepository = purchaseRepository;
         this.screenshotStorageService = screenshotStorageService;
         this.razorpayGateway = razorpayGateway;
+        this.inventoryReservations = inventoryReservations;
     }
 
     @Transactional
@@ -124,6 +128,7 @@ public class PaymentService {
 
         payment.verifyRazorpayPayment(providerPayment.id());
         order.markPaid();
+        inventoryReservations.commitOrder(order.getId());
         grantPurchasedBooks(order);
         return toPaymentResponse(payment);
     }
@@ -138,6 +143,7 @@ public class PaymentService {
 
     private void grantPurchasedBooks(CustomerOrder order) {
         for (OrderItem item : order.getItems()) {
+            if (item.getEbook() == null) continue;
             if (!purchaseRepository.existsByUserIdAndEbookId(order.getUser().getId(), item.getEbook().getId())) {
                 purchaseRepository.save(new Purchase(order.getUser(), item.getEbook(), item));
             }
@@ -290,7 +296,7 @@ public class PaymentService {
             OrderItem item) {
 
         return new AdminPaymentItemResponse(
-                item.getEbook().getId(),
+                item.getEbook() == null ? null : item.getEbook().getId(),
                 item.getEbookTitle(),
                 item.getAuthor() != null
                         ? item.getAuthor().getId()
@@ -329,9 +335,12 @@ public class PaymentService {
 
         // Mark the order as paid.
         order.markPaid();
+        inventoryReservations.commitOrder(order.getId());
 
         // Grant library access.
         for (OrderItem item : order.getItems()) {
+
+            if (item.getEbook() == null) continue;
 
             boolean alreadyPurchased = purchaseRepository.existsByUserIdAndEbookId(
                     order.getUser().getId(),
@@ -395,6 +404,7 @@ public class PaymentService {
 
         // Allow the customer to retry payment.
         order.markPaymentRejected();
+        inventoryReservations.releaseOrder(order.getId(), ReservationStatus.RELEASED);
 
         return new AdminPaymentActionResponse(
                 payment.getId(),

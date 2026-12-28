@@ -100,6 +100,34 @@ public class RazorpayGateway {
         }
     }
 
+    public ProviderRefund refund(String paymentId, BigDecimal amount) {
+        requireConfigured();
+        try {
+            JsonNode response = client.post()
+                    .uri("/payments/{paymentId}/refund", paymentId)
+                    .body(Map.of("amount", toSubunits(amount)))
+                    .retrieve()
+                    .body(JsonNode.class);
+            if (response == null || response.path("id").asText().isBlank()) {
+                throw new IllegalStateException("Razorpay did not return a refund ID");
+            }
+            return new ProviderRefund(response.path("id").asText(), response.path("status").asText());
+        } catch (RestClientException exception) {
+            throw new IllegalStateException("Unable to start the Razorpay refund", exception);
+        }
+    }
+
+    public ProviderRefund fetchRefund(String refundId) {
+        requireConfigured();
+        try {
+            JsonNode response = client.get().uri("/refunds/{refundId}", refundId).retrieve().body(JsonNode.class);
+            if (response == null) throw new IllegalStateException("Razorpay returned an empty refund response");
+            return new ProviderRefund(response.path("id").asText(), response.path("status").asText());
+        } catch (RestClientException exception) {
+            throw new IllegalStateException("Unable to check the Razorpay refund status", exception);
+        }
+    }
+
     public boolean verifySignature(String providerOrderId, String paymentId, String signature) {
         requireConfigured();
         if (providerOrderId == null || paymentId == null || signature == null) {
@@ -132,4 +160,5 @@ public class RazorpayGateway {
 
     public record ProviderOrder(String id, long amount, String currency) {}
     public record ProviderPayment(String id, String orderId, long amount, String currency, String status) {}
+    public record ProviderRefund(String id, String status) {}
 }

@@ -6,5 +6,7 @@ public enum OrderStatus {
     PAYMENT_SUBMITTED,
     PAID,
     CANCELLED,
-    EXPIRED
+    EXPIRED,
+    PARTIALLY_FULFILLED,
+    FULFILLED
 }

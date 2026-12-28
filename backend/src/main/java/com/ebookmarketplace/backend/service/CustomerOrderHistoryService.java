@@ -81,7 +81,10 @@ public class CustomerOrderHistoryService {
                 items,
                 latestPayment,
                 order.getCreatedAt(),
-                order.getPaidAt());
+                order.getPaidAt(),
+                order.getSubtotal(),
+                order.getShippingFee(),
+                order.getShippingAddressSnapshot());
     }
 
     private OrderItemResponse mapOrderItem(OrderItem item) {
@@ -90,12 +93,10 @@ public class CustomerOrderHistoryService {
                 : item.getAuthor().getId();
 
         return new OrderItemResponse(
-                item.getEbook().getId(),
-                item.getEbookTitle(),
-                authorId,
-                item.getUnitPrice(),
-                item.getCurrency(),
-                item.getQuantity());
+                item.getEbook() == null ? null : item.getEbook().getId(),
+                item.getEbookTitle(), authorId, item.getUnitPrice(), item.getCurrency(), item.getQuantity(),
+                item.getProductType().name(), item.getPhysicalBook() == null ? null : item.getPhysicalBook().getId(),
+                item.getFulfillmentStatus() == null ? null : item.getFulfillmentStatus().name(), item.getCourierName(), item.getTrackingNumber(), item.getTrackingUrl(), item.getId());
     }
 
     private CustomerPaymentAttemptResponse mapPayment(Payment payment) {

@@ -16,6 +16,7 @@ export class AdminLayoutComponent {
 
   readonly currentUser = this.authState.currentUser;
   readonly isMobileMenuOpen = signal(false);
+  readonly isDesktopSidebarOpen = signal(true);
 
   toggleMobileMenu(): void {
     this.isMobileMenuOpen.update((open) => !open);
@@ -23,6 +24,10 @@ export class AdminLayoutComponent {
 
   closeMobileMenu(): void {
     this.isMobileMenuOpen.set(false);
+  }
+
+  toggleDesktopSidebar(): void {
+    this.isDesktopSidebarOpen.update((open) => !open);
   }
 
   logout(): void {

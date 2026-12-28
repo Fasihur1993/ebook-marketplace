@@ -19,14 +19,17 @@ public class PaymentRetryService {
     private final CustomerOrderRepository orderRepository;
     private final PaymentRepository paymentRepository;
     private final CurrentUserService currentUserService;
+    private final InventoryReservationService inventoryReservations;
 
     public PaymentRetryService(
             CustomerOrderRepository orderRepository,
             PaymentRepository paymentRepository,
-            CurrentUserService currentUserService) {
+            CurrentUserService currentUserService,
+            InventoryReservationService inventoryReservations) {
         this.orderRepository = orderRepository;
         this.paymentRepository = paymentRepository;
         this.currentUserService = currentUserService;
+        this.inventoryReservations = inventoryReservations;
     }
 
     @Transactional
@@ -51,6 +54,8 @@ public class PaymentRetryService {
             throw new IllegalStateException(
                     "Payment can only be retried after the previous attempt is rejected");
         }
+
+        inventoryReservations.reserveOrder(order);
 
         Payment newPayment = new Payment(
                 order,

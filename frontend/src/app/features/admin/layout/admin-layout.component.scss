@@ -1,0 +1,20 @@
+@media (min-width: 1024px) {
+  .admin-main-area {
+    padding-left: 16rem;
+    transition: padding-left 300ms ease;
+  }
+
+  .desktop-sidebar-closed {
+    transform: translateX(-100%);
+  }
+
+  .desktop-sidebar-closed + .admin-main-area {
+    padding-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-main-area {
+    transition: none;
+  }
+}

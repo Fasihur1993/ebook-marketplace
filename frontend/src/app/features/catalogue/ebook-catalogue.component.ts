@@ -10,11 +10,12 @@ import { OwnedBooksService } from '../../core/services/owned-books.service';
 import { Ebook } from '../../core/models/ebook.model';
 import { StoreHeaderComponent } from '../../shared/components/store-header/store-header.component';
 import { BlogApiService, BlogSummary } from '../../core/services/blog-api.service';
+import { HeroImageCarouselComponent } from './hero-image-carousel.component';
 
 @Component({
   selector: 'app-ebook-catalogue',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, StoreHeaderComponent],
+  imports: [CommonModule, FormsModule, RouterLink, StoreHeaderComponent, HeroImageCarouselComponent],
   templateUrl: './ebook-catalogue.component.html',
   styleUrl: './ebook-catalogue.component.scss',
 })

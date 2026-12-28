@@ -5,6 +5,7 @@ import { Ebook } from '../models/ebook.model';
 import { CartItem } from '../models/cart-item.model';
 import { AuthStateService } from './auth-state.service';
 import { OwnedBooksService } from './owned-books.service';
+import { CustomerCartApiService } from './customer-cart-api.service';
 
 @Injectable({
   providedIn: 'root',
@@ -13,11 +14,34 @@ export class CartService {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly authState = inject(AuthStateService);
   private readonly ownedBooks = inject(OwnedBooksService);
+  private readonly serverCart = inject(CustomerCartApiService);
   private readonly storageKey = 'ebook-marketplace-cart-v1';
+  private syncedUserId: number | null = null;
 
   readonly items = signal<CartItem[]>(this.loadCart());
 
   constructor() {
+    if (isPlatformBrowser(this.platformId)) {
+      window.addEventListener('storage', (event) => {
+        if (event.key !== this.storageKey || !event.newValue) return;
+        const otherTabItems = this.parseCart(event.newValue);
+        this.items.set(otherTabItems);
+        const user = this.authState.currentUser();
+        if (user?.role === 'CUSTOMER') this.mergeServerCart(otherTabItems);
+      });
+    }
+
+    effect(() => {
+      const user = this.authState.currentUser();
+      if (user?.role !== 'CUSTOMER') {
+        this.syncedUserId = null;
+        return;
+      }
+      if (this.syncedUserId === user.id) return;
+      this.syncedUserId = user.id;
+      this.mergeServerCart(this.items());
+    });
+
     effect(() => {
       if (this.authState.currentUser()?.role !== 'CUSTOMER' || !this.ownedBooks.ready()) return;
       const ownedIds = this.ownedBooks.ids();
@@ -27,6 +51,8 @@ export class CartService {
         );
         if (eligible.length !== items.length) {
           this.persistCart(eligible);
+          const removed = items.filter((item) => !eligible.includes(item));
+          removed.forEach((item) => this.serverCart.remove(item).subscribe());
           return eligible;
         }
         return items;
@@ -72,6 +98,7 @@ export class CartService {
 
     this.items.update((current) => [...current, item]);
     this.persistCart();
+    this.mergeServerCart(this.items());
 
     return true;
   }
@@ -94,6 +121,7 @@ export class CartService {
 
     this.items.update((current) => [...current, item]);
     this.persistCart();
+    this.mergeServerCart(this.items());
   }
 
   updateQuantity(productType: CartItem['productType'], productId: number, quantity: number): void {
@@ -115,19 +143,28 @@ export class CartService {
     );
 
     this.persistCart();
+    const item = this.items().find((candidate) => candidate.productType === productType && candidate.productId === productId);
+    if (item && this.authState.currentUser()?.role === 'CUSTOMER') {
+      this.serverCart.set(item).subscribe({ next: (cart) => this.applyServerCart(cart.items), error: () => undefined });
+    }
   }
 
   removeItem(productType: CartItem['productType'], productId: number): void {
+    const removed = this.items().find((item) => item.productType === productType && item.productId === productId);
     this.items.update((current) =>
       current.filter((item) => item.productType !== productType || item.productId !== productId),
     );
 
     this.persistCart();
+    if (removed && this.authState.currentUser()?.role === 'CUSTOMER') {
+      this.serverCart.remove(removed).subscribe({ next: (cart) => this.applyServerCart(cart.items), error: () => undefined });
+    }
   }
 
   clear(): void {
     this.items.set([]);
     this.persistCart();
+    if (this.authState.currentUser()?.role === 'CUSTOMER') this.serverCart.clear().subscribe({ error: () => undefined });
   }
 
   isInCart(productId: number, productType: CartItem['productType'] = 'DIGITAL'): boolean {
@@ -148,12 +185,16 @@ export class CartService {
         return [];
       }
 
-      const parsed: unknown = JSON.parse(storedCart);
+      return this.parseCart(storedCart);
+    } catch {
+      return [];
+    }
+  }
 
-      if (!Array.isArray(parsed)) {
-        return [];
-      }
-
+  private parseCart(value: string): CartItem[] {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      if (!Array.isArray(parsed)) return [];
       return parsed.filter(
         (item): item is CartItem =>
           item !== null &&
@@ -174,6 +215,16 @@ export class CartService {
     } catch {
       return [];
     }
+  }
+
+  private mergeServerCart(items: CartItem[]): void {
+    if (this.authState.currentUser()?.role !== 'CUSTOMER') return;
+    this.serverCart.merge(items).subscribe({ next: (cart) => this.applyServerCart(cart.items), error: () => undefined });
+  }
+
+  private applyServerCart(items: CartItem[]): void {
+    this.items.set(items);
+    this.persistCart(items);
   }
 
   private persistCart(items = this.items()): void {

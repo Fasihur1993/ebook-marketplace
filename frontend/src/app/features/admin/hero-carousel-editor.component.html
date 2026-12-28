@@ -1,0 +1,82 @@
+<section class="mx-auto max-w-6xl text-[#263228]">
+  <header class="mb-8">
+    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#8d7040]">Homepage</p>
+    <h1 class="mt-2 font-display text-4xl text-[#1b3022]">Hero carousel</h1>
+    <p class="mt-3 max-w-3xl text-sm leading-6 text-[#626960]">Edit the three featured slides and their book mockups. Saved changes appear on the homepage immediately.</p>
+  </header>
+
+  @if (loading()) {
+    <p class="rounded-xl border border-[#ded8cb] bg-white p-6" role="status">Loading carousel content…</p>
+  } @else if (loadError()) {
+    <p class="rounded-xl border border-red-200 bg-red-50 p-5 text-red-900" role="alert">{{ loadError() }}</p>
+  } @else {
+    <div class="space-y-7">
+      @for (slide of slides(); track slide.id) {
+        <article class="overflow-hidden rounded-2xl border border-[#ded8cb] bg-white shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#eae5dc] bg-[#fbfaf7] px-5 py-4 sm:px-7">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#8d7040]">Slide {{ slide.position }}</p>
+              <h2 class="mt-1 font-display text-2xl text-[#1b3022]">Hero content</h2>
+            </div>
+            <span class="text-xs text-[#73786f]">Text saves independently from image uploads</span>
+          </div>
+
+          <form class="space-y-6 p-5 sm:p-7" [formGroup]="formFor(slide.id)" (ngSubmit)="saveSlide(slide)">
+            <div class="grid gap-5 md:grid-cols-2">
+              <label class="grid gap-2 text-sm font-semibold md:col-span-2" for="eyebrow-{{ slide.id }}">
+                Eyebrow
+                <input id="eyebrow-{{ slide.id }}" formControlName="eyebrow" maxlength="120" class="min-h-11 rounded-lg border border-[#cfc9bc] px-3 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b3022]" />
+              </label>
+              <label class="grid gap-2 text-sm font-semibold md:col-span-2" for="title-{{ slide.id }}">
+                Main title
+                <input id="title-{{ slide.id }}" formControlName="title" maxlength="200" class="min-h-11 rounded-lg border border-[#cfc9bc] px-3 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b3022]" />
+              </label>
+              <label class="grid gap-2 text-sm font-semibold md:col-span-2" for="description-{{ slide.id }}">
+                Description
+                <textarea id="description-{{ slide.id }}" formControlName="description" rows="3" maxlength="1000" class="rounded-lg border border-[#cfc9bc] px-3 py-2 font-normal leading-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b3022]"></textarea>
+              </label>
+            </div>
+
+            <fieldset class="border-t border-[#eae5dc] pt-6" formArrayName="covers">
+              <legend class="mb-4 font-display text-xl text-[#1b3022]">Cover mockups</legend>
+              <p class="mb-4 text-sm text-[#626960]">Upload background artwork only. The editable title stays overlaid on the public mockup.</p>
+              <div class="grid gap-5 lg:grid-cols-3">
+                @for (cover of slide.covers; track cover.position; let i = $index) {
+                  <div class="min-w-0 rounded-xl border border-[#e1dbcf] bg-[#fbfaf7] p-4" [formGroupName]="i">
+                    <div class="mx-auto mb-4 aspect-[3/4] w-36 overflow-hidden rounded-sm bg-[#193a2a] shadow-lg sm:w-40">
+                      <img [src]="coverImage(slide, cover.position)" alt="Preview of cover background artwork" width="600" height="800" class="h-full w-full object-cover" />
+                    </div>
+                    <label class="grid gap-2 text-sm font-semibold" for="cover-title-{{ slide.id }}-{{ cover.position }}">
+                      Overlay title
+                      <input [id]="'cover-title-' + slide.id + '-' + cover.position" formControlName="title" maxlength="120" class="min-h-10 rounded-lg border border-[#cfc9bc] bg-white px-3 font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b3022]" />
+                    </label>
+                    <label class="mt-4 block text-sm font-semibold" [for]="'cover-file-' + slide.id + '-' + cover.position">Background artwork</label>
+                    <input [id]="'cover-file-' + slide.id + '-' + cover.position" type="file" accept="image/jpeg,image/png,image/webp" class="mt-2 block w-full text-xs text-[#4d554d] file:mr-3 file:rounded-md file:border-0 file:bg-[#eae5dc] file:px-3 file:py-2 file:font-semibold file:text-[#1b3022] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b3022]" (change)="chooseImage(slide, cover.position, $event)" />
+                    <p class="mt-2 min-h-5 text-xs text-[#73786f]" aria-live="polite">{{ selectedFiles()[slide.id + '-' + cover.position]?.name || (cover.imageUrl ? 'Custom artwork saved' : 'Using the default artwork') }}</p>
+                    @if (selectedFiles()[slide.id + '-' + cover.position]) {
+                      <button type="button" class="mt-2 min-h-10 rounded-lg bg-[#1b3022] px-4 text-sm font-semibold text-white hover:bg-[#294632] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c5a059] disabled:opacity-60" [disabled]="busyCovers().has(slide.id + '-' + cover.position)" (click)="uploadCover(slide, cover.position)">
+                        {{ busyCovers().has(slide.id + '-' + cover.position) ? 'Uploading…' : 'Upload artwork' }}
+                      </button>
+                    }
+                    @if (errors()[slide.id + '-' + cover.position]) {
+                      <p class="mt-2 text-sm text-red-800" role="alert">{{ errors()[slide.id + '-' + cover.position] }}</p>
+                    }
+                  </div>
+                }
+              </div>
+            </fieldset>
+
+            <div class="flex flex-wrap items-center gap-4 border-t border-[#eae5dc] pt-5">
+              <button type="submit" class="min-h-11 rounded-lg bg-[#1b3022] px-5 font-semibold text-white hover:bg-[#294632] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c5a059] disabled:cursor-wait disabled:opacity-60" [disabled]="busySlides().has(slide.id)">
+                {{ busySlides().has(slide.id) ? 'Saving…' : 'Save slide text' }}
+              </button>
+              @if (messages()[slide.id]) {
+                <p class="text-sm text-[#34553b]" role="status">{{ messages()[slide.id] }}</p>
+              }
+            </div>
+          </form>
+        </article>
+      }
+    </div>
+  }
+</section>

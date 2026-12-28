@@ -11,7 +11,7 @@ import { BlogApiService, BlogSummary } from '../../core/services/blog-api.servic
     <main class="blogs">
       <a class="home-link" routerLink="/">← Back to home</a>
       <section class="intro">
-        <p class="eyebrow">THE READING ROOM BLOGS</p>
+        <p class="eyebrow">QALAM &amp; LEAF JOURNAL</p>
         <h1>Stories for <em>the curious.</em></h1>
         <p>Notes on books, ideas, and the lives we find between the pages.</p>
       </section>
@@ -46,7 +46,7 @@ import { BlogApiService, BlogSummary } from '../../core/services/blog-api.servic
     </main>
   `,
   styles: [`
-    .blogs{max-width:1120px;margin:auto;padding:clamp(2rem,7vw,6rem) 1.25rem;color:#282b25}
+    .blogs{width:100%;max-width:none;margin:0;padding:clamp(2rem,7vw,6rem) clamp(18px,3vw,56px);color:#282b25}
     .home-link{display:inline-block;margin-bottom:1.5rem;color:#8e473f;text-decoration:none;font-size:.9rem;font-weight:650}
     .home-link:hover{text-decoration:underline;text-underline-offset:3px}
     .intro{text-align:center;max-width:720px;margin:0 auto 4rem}

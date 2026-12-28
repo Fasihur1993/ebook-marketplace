@@ -43,6 +43,7 @@ export class CustomerOrdersComponent implements OnInit {
   // Track operations independently for each order.
   readonly submittingOrders = signal<Set<number>>(new Set());
   readonly retryingOrders = signal<Set<number>>(new Set());
+  readonly cancellingItems = signal<Set<number>>(new Set());
 
   readonly maxScreenshotSize = 5 * 1024 * 1024;
 
@@ -311,6 +312,15 @@ export class CustomerOrdersComponent implements OnInit {
           this.removeFromSet(this.retryingOrders, orderId);
         },
       });
+  }
+
+  cancelPhysicalItem(order: CustomerOrder, item: CustomerOrder['items'][number]): void {
+    if (!item.orderItemId || !window.confirm(`Request a refund and cancel “${item.ebookTitle}” before shipment?`)) return;
+    this.addToSet(this.cancellingItems, item.orderItemId);
+    this.orderApi.cancelPhysicalItem(order.orderId, item.orderItemId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => { this.removeFromSet(this.cancellingItems, item.orderItemId!); this.loadOrders(this.currentPage()); },
+      error: (error: HttpErrorResponse) => { this.removeFromSet(this.cancellingItems, item.orderItemId!); this.error.set(this.getErrorMessage(error, 'Cancellation could not be requested.')); },
+    });
   }
 
   // --------------------------------------------------

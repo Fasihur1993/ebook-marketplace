@@ -31,6 +31,8 @@ public class SecurityConfig {
                         ).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/blogs", "/api/v1/blogs/**")
                         .permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/hero-carousel", "/api/v1/hero-carousel/**")
+                        .permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/blogs/*/comments")
                         .hasRole("CUSTOMER")
                         // Public ebook catalogue: GET only
@@ -38,6 +40,8 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/api/v1/ebooks",
                                 "/api/v1/ebooks/**")
+                        .permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/physical-books", "/api/v1/physical-books/**")
                         .permitAll()
 
                 // Admin endpoints
